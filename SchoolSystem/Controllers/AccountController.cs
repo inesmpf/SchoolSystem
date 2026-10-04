@@ -8,10 +8,12 @@ namespace SchoolSystem.Controllers
     {
         private readonly IUserHelper _userHelper;
 
+
         public AccountController(IUserHelper userHelper)
         {
             _userHelper = userHelper;
         }
+
 
         public IActionResult Login()
         {

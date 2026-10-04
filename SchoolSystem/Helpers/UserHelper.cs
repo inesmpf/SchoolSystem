@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using SchoolSystem.Data.Entities;
 using SchoolSystem.Models;
 
@@ -22,6 +23,10 @@ namespace SchoolSystem.Helpers
             return await _userManager.CreateAsync(user, password);
         }
 
+        public async Task<IdentityResult> AddUserAsync(User user)
+        {
+            return await _userManager.CreateAsync(user);
+        }
 
         public async Task AddUserToRoleAsync(User user, string roleName)
         {
@@ -66,6 +71,31 @@ namespace SchoolSystem.Helpers
             return await _userManager.GeneratePasswordResetTokenAsync(user);
         }
 
+        public IQueryable<User> GetAllUsers()
+        {
+            return _userManager.Users;
+        }
+
+        public IEnumerable<SelectListItem> GetComboRoles()
+        {
+            var list = _roleManager.Roles
+                .Where(r => r.Name == "Employee" || r.Name == "Student")
+                .Select(r => new SelectListItem
+                {
+                    Text = r.Name,
+                    Value = r.Name
+
+                }).OrderBy(l => l.Text).ToList();
+
+
+            list.Insert(0, new SelectListItem
+            {
+                Text = "(Select a role...)",
+                Value = ""
+            });
+
+            return list;
+        }
 
         public async Task<User> GetUserByEmailAsync(string email)
         {
@@ -78,6 +108,17 @@ namespace SchoolSystem.Helpers
             return await _userManager.FindByIdAsync(userId);
         }
 
+        public async Task<string> GetUserRoleAsync(User user)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+
+            if (roles.Count > 0)
+            {
+                return roles[0];
+            }
+
+            return string.Empty;
+        }
 
         public async Task<bool> IsUserInRoleAsync(User user, string roleName)
         {

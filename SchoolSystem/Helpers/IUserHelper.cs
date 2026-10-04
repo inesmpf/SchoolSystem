@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using SchoolSystem.Data.Entities;
 using SchoolSystem.Models;
 
@@ -9,6 +10,8 @@ namespace SchoolSystem.Helpers
         Task<User> GetUserByEmailAsync(string email);
 
         Task<IdentityResult> AddUserAsync(User user, string password);
+
+        Task<IdentityResult> AddUserAsync(User user);
 
         Task<SignInResult> LoginAsync(LoginViewModel model);
 
@@ -35,5 +38,11 @@ namespace SchoolSystem.Helpers
         Task<string> GeneratePasswordResetTokenAsync(User user);
 
         Task<IdentityResult> ResetPasswordAsync(User user, string token, string password);
+
+        IQueryable<User> GetAllUsers();
+
+        Task<string> GetUserRoleAsync(User user);
+
+        IEnumerable<SelectListItem> GetComboRoles();
     }
 }
