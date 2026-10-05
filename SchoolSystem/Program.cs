@@ -38,6 +38,8 @@ namespace SchoolSystem
             // Add services to the container.
             builder.Services.AddTransient<SeedDb>();
             builder.Services.AddScoped<IUserHelper, UserHelper>();
+            builder.Services.AddTransient<IMailHelper, MailHelper>();
+
 
             builder.Services.ConfigureApplicationCookie(options =>
             {
@@ -49,6 +51,7 @@ namespace SchoolSystem
             {
                 options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
             });
+
 
 
             var app = builder.Build();

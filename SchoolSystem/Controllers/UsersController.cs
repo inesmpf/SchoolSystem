@@ -11,11 +11,13 @@ namespace SchoolSystem.Controllers
     public class UsersController : Controller
     {
         private readonly IUserHelper _userHelper;
+        private readonly IMailHelper _mailHelper;
 
 
-        public UsersController(IUserHelper userHelper)
+        public UsersController(IUserHelper userHelper, IMailHelper mailHelper)
         {
             _userHelper = userHelper;
+            _mailHelper = mailHelper;
         }
 
 
@@ -79,6 +81,35 @@ namespace SchoolSystem.Controllers
                     if (result.Succeeded)
                     {
                         await _userHelper.AddUserToRoleAsync(user, model.Role);
+
+                        string myToken = await _userHelper.GeneratePasswordResetTokenAsync(user);
+
+                        string link = Url.Action(
+                            "SetupPassword",
+                            "Account",
+                            new { token = myToken }, protocol: HttpContext.Request.Scheme);
+
+                        Response response = _mailHelper.SendEmail(
+                            model.Username,
+                            "SchoolSystem Password Setup",
+                            $"<h1>Set Your Password</h1>" +
+                            $"To set your password click in this link:</br></br>" +
+                            $"<a href=\"{link}\">Set Password</a>");
+
+                        if (response.IsSuccess)
+                        {
+                            TempData["Message"] =
+                                "User created successfully. The password setup email has been sent.";
+
+                            TempData["MessageType"] = "success";
+                        }
+                        else
+                        {
+                            TempData["Message"] =
+                                "User created successfully, but the password setup email couldn't be sent.";
+
+                            TempData["MessageType"] = "warning";
+                        }
 
                         return RedirectToAction(nameof(Index));
                     }

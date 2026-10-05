@@ -58,6 +58,64 @@ namespace SchoolSystem.Controllers
         }
 
 
+        public IActionResult SetupPassword(string token)
+        {
+            var model = new SetPasswordViewModel
+            {
+                Token = token
+            };
+
+            return View(model);
+        }
+
+
+        [HttpPost]
+        public async Task<IActionResult> SetupPassword(SetPasswordViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var user = await _userHelper.GetUserByEmailAsync(model.UserName);
+
+                if (user != null)
+                {
+                    var result = await _userHelper.ResetPasswordAsync(
+                        user,
+                        model.Token,
+                        model.Password);
+
+                    if (result.Succeeded)
+                    {
+                        var emailToken =
+                            await _userHelper.GenerateEmailConfirmationTokenAsync(user);
+
+                        var emailResult =
+                            await _userHelper.ConfirmEmailAsync(user, emailToken);
+
+                        if (emailResult.Succeeded)
+                        {
+                            ViewBag.Message =
+                                "Password set successfully. You can now login.";
+
+                            return View();
+                        }
+
+                        ViewBag.Message = "The email couldn't be confirmed.";
+
+                        return View(model);
+                    }
+
+                    ViewBag.Message = "Error while resetting the password.";
+
+                    return View(model);
+                }
+
+                ViewBag.Message = "User not found.";
+            }
+
+            return View(model);
+        }
+
+
         public IActionResult NotAuthorized()
         {
             return View();

@@ -4,6 +4,38 @@
     ViewData["Title"] = "Users";
 }
 
+@if (TempData["Message"] != null)
+{
+    var messageType = TempData["MessageType"]?.ToString();
+
+    var toastClass = messageType == "success"
+        ? "text-bg-success"
+        : "text-bg-warning";
+
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="userToast"
+             class="toast @toastClass"
+             role="alert"
+             aria-live="assertive"
+             aria-atomic="true">
+
+            <div class="toast-header">
+                <strong class="me-auto">SchoolSystem</strong>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="toast"
+                        aria-label="Close">
+                </button>
+            </div>
+
+            <div class="toast-body">
+                @TempData["Message"]
+            </div>
+        </div>
+    </div>
+}
+
 <h1>Users</h1>
 
 <p>
@@ -32,3 +64,14 @@
         }
     </tbody>
 </table>
+
+@section Scripts {
+    <script>
+        const toastElement = document.getElementById('userToast');
+
+        if (toastElement) {
+            const toast = new bootstrap.Toast(toastElement);
+            toast.show();
+        }
+    </script>
+}
