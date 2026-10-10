@@ -18,15 +18,19 @@ namespace SchoolSystem.Helpers
             _signInManager = signInManager;
             _roleManager = roleManager;
         }
+
+
         public async Task<IdentityResult> AddUserAsync(User user, string password)
         {
             return await _userManager.CreateAsync(user, password);
         }
 
+
         public async Task<IdentityResult> AddUserAsync(User user)
         {
             return await _userManager.CreateAsync(user);
         }
+
 
         public async Task AddUserToRoleAsync(User user, string roleName)
         {
@@ -60,6 +64,12 @@ namespace SchoolSystem.Helpers
         }
 
 
+        public async Task<IdentityResult> DeleteUserAsync(User user)
+        {
+            return await _userManager.DeleteAsync(user);
+        }
+
+
         public async Task<string> GenerateEmailConfirmationTokenAsync(User user)
         {
             return await _userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -71,10 +81,12 @@ namespace SchoolSystem.Helpers
             return await _userManager.GeneratePasswordResetTokenAsync(user);
         }
 
+
         public IQueryable<User> GetAllUsers()
         {
             return _userManager.Users;
         }
+
 
         public IEnumerable<SelectListItem> GetComboRoles()
         {
@@ -97,16 +109,50 @@ namespace SchoolSystem.Helpers
             return list;
         }
 
-        public async Task<User> GetUserByEmailAsync(string email)
+
+        public async Task<User?> GetManagedUserByIdAsync(string userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (user == null)
+            {
+                return null;
+            }
+
+            if (await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                return null;
+            }
+
+            return user;
+        }
+
+
+        public async Task<List<User>> GetManagedUsersAsync()
+        {
+            var employees = await _userManager.GetUsersInRoleAsync("Employee");
+            var students = await _userManager.GetUsersInRoleAsync("Student");
+
+            var users = new List<User>();
+
+            users.AddRange(employees);
+            users.AddRange(students);
+
+            return users;
+        }
+
+
+        public async Task<User?> GetUserByEmailAsync(string email)
         {
             return await _userManager.FindByEmailAsync(email);
         }
 
 
-        public async Task<User> GetUserByIdAsync(string userId)
+        public async Task<User?> GetUserByIdAsync(string userId)
         {
             return await _userManager.FindByIdAsync(userId);
         }
+
 
         public async Task<string> GetUserRoleAsync(User user)
         {
@@ -141,15 +187,23 @@ namespace SchoolSystem.Helpers
             await _signInManager.SignOutAsync();
         }
 
+
+        public async Task RemoveUserFromRoleAsync(User user, string roleName)
+        {
+            await _userManager.RemoveFromRoleAsync(user, roleName);
+        }
+
         public async Task<IdentityResult> ResetPasswordAsync(User user, string token, string password)
         {
             return await _userManager.ResetPasswordAsync(user, token, password);
         }
 
+
         public async Task<IdentityResult> UpdateUserAsync(User user)
         {
             return await _userManager.UpdateAsync(user);
         }
+
 
         public async Task<SignInResult> ValidatePasswordAsync(User user, string password)
         {

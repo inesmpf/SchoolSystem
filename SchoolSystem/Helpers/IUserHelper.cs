@@ -7,7 +7,7 @@ namespace SchoolSystem.Helpers
 {
     public interface IUserHelper
     {
-        Task<User> GetUserByEmailAsync(string email);
+        Task<User?> GetUserByEmailAsync(string email);
 
         Task<IdentityResult> AddUserAsync(User user, string password);
 
@@ -33,7 +33,7 @@ namespace SchoolSystem.Helpers
 
         Task<IdentityResult> ConfirmEmailAsync(User user, string token);
 
-        Task<User> GetUserByIdAsync(string userId);
+        Task<User?> GetUserByIdAsync(string userId);
 
         Task<string> GeneratePasswordResetTokenAsync(User user);
 
@@ -44,5 +44,13 @@ namespace SchoolSystem.Helpers
         Task<string> GetUserRoleAsync(User user);
 
         IEnumerable<SelectListItem> GetComboRoles();
+
+        Task RemoveUserFromRoleAsync(User user, string roleName);
+
+        Task<User?> GetManagedUserByIdAsync(string userId);
+
+        Task<List<User>> GetManagedUsersAsync();
+
+        Task<IdentityResult> DeleteUserAsync(User user);
     }
 }

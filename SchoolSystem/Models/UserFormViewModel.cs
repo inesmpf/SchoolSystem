@@ -4,8 +4,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SchoolSystem.Models
 {
-    public class CreateUserViewModel
+    public class UserFormViewModel
     {
+        public string? Id { get; set; }
+
         [Required]
         [Display(Name = "First Name")]
         public string FirstName { get; set; }
@@ -16,10 +18,11 @@ namespace SchoolSystem.Models
 
         [Required]
         [DataType(DataType.EmailAddress)]
+        [Display(Name = "Email")]
         public string Username { get; set; }
 
-
         [MaxLength(20, ErrorMessage = "The field {0} only can contain {1} characters length.")]
+        [Display(Name = "Phone Number")]
         public string PhoneNumber { get; set; }
 
         [Required]
@@ -27,6 +30,5 @@ namespace SchoolSystem.Models
 
         [ValidateNever]
         public IEnumerable<SelectListItem> Roles { get; set; }
-
     }
 }
