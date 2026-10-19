@@ -39,6 +39,8 @@ namespace SchoolSystem
             builder.Services.AddTransient<SeedDb>();
             builder.Services.AddScoped<IUserHelper, UserHelper>();
             builder.Services.AddTransient<IMailHelper, MailHelper>();
+            builder.Services.AddScoped<IBlobHelper, BlobHelper>();
+            builder.Services.AddScoped<IProfileHelper, ProfileHelper>();
 
 
             builder.Services.ConfigureApplicationCookie(options =>

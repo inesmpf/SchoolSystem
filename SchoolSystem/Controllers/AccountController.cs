@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SchoolSystem.Helpers;
 using SchoolSystem.Models;
 
@@ -10,11 +11,14 @@ namespace SchoolSystem.Controllers
 
         private readonly IMailHelper _mailHelper;
 
+        private readonly IProfileHelper _profileHelper;
 
-        public AccountController(IUserHelper userHelper, IMailHelper mailHelper)
+
+        public AccountController(IUserHelper userHelper, IMailHelper mailHelper, IProfileHelper profileHelper)
         {
             _userHelper = userHelper;
             _mailHelper = mailHelper;
+            _profileHelper = profileHelper;
         }
 
 
@@ -144,8 +148,8 @@ namespace SchoolSystem.Controllers
                     var myToken = await _userHelper.GeneratePasswordResetTokenAsync(user);
 
                     var link = Url.Action(
-                        "ResetPassword", 
-                        "Account", 
+                        "ResetPassword",
+                        "Account",
                         new
                         {
                             token = myToken,
@@ -221,6 +225,78 @@ namespace SchoolSystem.Controllers
                     ModelState.AddModelError(string.Empty, "Unable to reset the password.");
                 }
             }
+
+            return View(model);
+        }
+
+
+        // GET: ACCOUNT/Profile
+        [Authorize]
+        public async Task<IActionResult> Profile()
+        {
+            var user = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
+
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            var role = await _userHelper.GetUserRoleAsync(user);
+
+            var model = new ProfileViewModel
+            {
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                PhoneNumber = user.PhoneNumber,
+                Role = role,
+                ImageFullPath = _profileHelper.GetImageFullPath(user.ImageId)
+            };
+
+            return View(model);
+        }
+
+
+        // POST: ACCOUNT/Profile
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> Profile(ProfileViewModel model)
+        {
+            var user = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
+
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            string? imageError = _profileHelper.ValidateImage(model.ImageFile);
+
+            if (imageError != null)
+            {
+                ModelState.AddModelError("ImageFile", imageError);
+            }
+
+            if (ModelState.IsValid)
+            {
+                var result = await _profileHelper.UpdateProfileAsync(user, model);
+
+                if (result.Succeeded)
+                {
+                    TempData["Message"] = "Profile updated successfully.";
+                    TempData["MessageType"] = "success";
+
+                    return RedirectToAction(nameof(Profile));
+                }
+
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+            }
+
+            model.Email = user.Email;
+            model.Role = await _userHelper.GetUserRoleAsync(user);
+            model.ImageFullPath = _profileHelper.GetImageFullPath(user.ImageId);
 
             return View(model);
         }
