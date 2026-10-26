@@ -1,4 +1,16 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+﻿const sidebarToggle = document.getElementById("sidebarToggle");
+const sidebar = document.getElementById("sidebar");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
 
-// Write your JavaScript code.
+if (sidebarToggle && sidebar && sidebarOverlay) {
+
+    sidebarToggle.addEventListener("click", function () {
+        sidebar.classList.toggle("sidebar-open");
+        sidebarOverlay.classList.toggle("active");
+    });
+
+    sidebarOverlay.addEventListener("click", function () {
+        sidebar.classList.remove("sidebar-open");
+        sidebarOverlay.classList.remove("active");
+    });
+}

@@ -1,8 +1,428 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = User.Identity.IsAuthenticated
+        ? "Dashboard"
+        : "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+
+@if (!User.Identity.IsAuthenticated)
+{
+    <div class="public-home">
+
+
+        <section class="public-hero">
+
+            <div class="public-hero-content">
+
+                <span class="public-hero-badge">
+                    <i class="bi bi-mortarboard-fill"></i>
+                    Academic Management Platform
+                </span>
+
+
+                <h1>
+                    Your education,
+                    <span>connected.</span>
+                </h1>
+
+
+                <p>
+                    A simple and organised platform to access courses,
+                    subjects, classes and academic information.
+                </p>
+
+
+                <div class="public-hero-actions">
+
+                    <a class="btn btn-primary public-hero-primary"
+                       asp-controller="Account"
+                       asp-action="Login">
+
+                        Sign In
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                    <span class="public-hero-note">
+                        Students · Employees · Administrators
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="public-hero-visual">
+
+                <div class="hero-visual-card hero-main-card">
+
+                    <div class="hero-card-header">
+
+                        <div class="hero-card-icon">
+                            <i class="bi bi-mortarboard-fill"></i>
+                        </div>
+
+                        <div>
+                            <strong>SchoolSystem</strong>
+                            <span>Academic Overview</span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="hero-stat-row">
+
+                        <div class="hero-stat">
+                            <i class="bi bi-book"></i>
+                            <span>Courses</span>
+                        </div>
+
+                        <div class="hero-stat">
+                            <i class="bi bi-journal-bookmark"></i>
+                            <span>Subjects</span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="hero-stat-row">
+
+                        <div class="hero-stat">
+                            <i class="bi bi-people"></i>
+                            <span>Classes</span>
+                        </div>
+
+                        <div class="hero-stat">
+                            <i class="bi bi-graph-up-arrow"></i>
+                            <span>Progress</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="hero-floating-card hero-floating-top">
+                    <i class="bi bi-check-circle-fill"></i>
+
+                    <div>
+                        <strong>Stay organised</strong>
+                        <span>Everything in one place</span>
+                    </div>
+                </div>
+
+
+                <div class="hero-floating-card hero-floating-bottom">
+                    <i class="bi bi-person-check-fill"></i>
+
+                    <div>
+                        <strong>Role based</strong>
+                        <span>Your information, your access</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="public-features">
+
+            <div class="public-section-heading">
+
+                <span>Explore SchoolSystem</span>
+
+                <h2>Everything you need for school life</h2>
+
+                <p>
+                    Public academic information will be available directly
+                    from the platform.
+                </p>
+
+            </div>
+
+
+            <div class="public-feature-grid">
+
+
+                <div class="public-feature-card">
+
+                    <div class="public-feature-icon blue">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+
+                    <h3>Courses</h3>
+
+                    <p>
+                        Discover the courses available through the school.
+                    </p>
+
+                    <span class="public-feature-status">
+                        Available soon
+                    </span>
+
+                </div>
+
+
+                <div class="public-feature-card">
+
+                    <div class="public-feature-icon green">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                    </div>
+
+                    <h3>Subjects</h3>
+
+                    <p>
+                        Explore the subjects that form each academic programme.
+                    </p>
+
+                    <span class="public-feature-status">
+                        Available soon
+                    </span>
+
+                </div>
+
+
+                <div class="public-feature-card">
+
+                    <div class="public-feature-icon orange">
+                        <i class="bi bi-door-open-fill"></i>
+                    </div>
+
+                    <h3>Classes</h3>
+
+                    <p>
+                        View classes and their associated academic information.
+                    </p>
+
+                    <span class="public-feature-status">
+                        Available soon
+                    </span>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+    </div>
+}
+
+else
+{
+    <div class="dashboard-header">
+
+        <div>
+            <h1>Dashboard</h1>
+
+            <p>
+                Welcome back! Here's an overview of your school activity.
+            </p>
+        </div>
+
+    </div>
+
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="dashboard-grid">
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-card-icon blue">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+
+                <div class="dashboard-card-content">
+                    <span class="dashboard-card-label">Users</span>
+                    <span class="dashboard-card-value">—</span>
+                    <span class="dashboard-card-description">Registered users</span>
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-card-icon green">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+
+                <div class="dashboard-card-content">
+                    <span class="dashboard-card-label">Courses</span>
+                    <span class="dashboard-card-value">—</span>
+                    <span class="dashboard-card-description">Available courses</span>
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-card-icon orange">
+                    <i class="bi bi-journal-bookmark-fill"></i>
+                </div>
+
+                <div class="dashboard-card-content">
+                    <span class="dashboard-card-label">Subjects</span>
+                    <span class="dashboard-card-value">—</span>
+                    <span class="dashboard-card-description">Available subjects</span>
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-card-icon red">
+                    <i class="bi bi-bell-fill"></i>
+                </div>
+
+                <div class="dashboard-card-content">
+                    <span class="dashboard-card-label">Alerts</span>
+                    <span class="dashboard-card-value">—</span>
+                    <span class="dashboard-card-description">Pending alerts</span>
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+
+    @if (User.IsInRole("Employee"))
+    {
+        <div class="dashboard-grid">
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-card-icon blue">
+                    <i class="bi bi-door-open-fill"></i>
+                </div>
+
+                <div class="dashboard-card-content">
+                    <span class="dashboard-card-label">Classes</span>
+                    <span class="dashboard-card-value">—</span>
+                    <span class="dashboard-card-description">Assigned classes</span>
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-card-icon green">
+                    <i class="bi bi-person-badge-fill"></i>
+                </div>
+
+                <div class="dashboard-card-content">
+                    <span class="dashboard-card-label">Students</span>
+                    <span class="dashboard-card-value">—</span>
+                    <span class="dashboard-card-description">Current students</span>
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-card-icon orange">
+                    <i class="bi bi-bar-chart-fill"></i>
+                </div>
+
+                <div class="dashboard-card-content">
+                    <span class="dashboard-card-label">Grades</span>
+                    <span class="dashboard-card-value">—</span>
+                    <span class="dashboard-card-description">Recorded grades</span>
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+
+    @if (User.IsInRole("Student"))
+    {
+        <div class="dashboard-grid">
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-card-icon blue">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+
+                <div class="dashboard-card-content">
+                    <span class="dashboard-card-label">My Course</span>
+                    <span class="dashboard-card-value">—</span>
+                    <span class="dashboard-card-description">Current course</span>
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-card-icon green">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+
+                <div class="dashboard-card-content">
+                    <span class="dashboard-card-label">Average Grade</span>
+                    <span class="dashboard-card-value">—</span>
+                    <span class="dashboard-card-description">Current average</span>
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-card-icon orange">
+                    <i class="bi bi-calendar-x-fill"></i>
+                </div>
+
+                <div class="dashboard-card-content">
+                    <span class="dashboard-card-label">Absences</span>
+                    <span class="dashboard-card-value">—</span>
+                    <span class="dashboard-card-description">Recorded absences</span>
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+
+    <div class="dashboard-section">
+
+        <div class="dashboard-section-header">
+
+            <div>
+                <h2>Recent Activity</h2>
+
+                <p>
+                    Your latest school activity will appear here.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="dashboard-empty">
+
+            <div class="dashboard-empty-icon">
+                <i class="bi bi-clock-history"></i>
+            </div>
+
+            <h3>No activity yet</h3>
+
+            <p>
+                Recent information will appear here as the system is populated.
+            </p>
+
+        </div>
+
+    </div>
+}

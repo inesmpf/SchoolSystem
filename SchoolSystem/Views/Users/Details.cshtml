@@ -2,51 +2,59 @@
 
 @{
     ViewData["Title"] = "User Details";
+    var roleClass = Model.Role == "Employee" ? "employee" : "student";
 }
 
-<h1>User Details</h1>
-
-<div>
-    <hr />
-
-    <dl class="row">
-        <dt class="col-sm-2">
-            First Name
-        </dt>
-        <dd class="col-sm-10">
-            @Model.User.FirstName
-        </dd>
-
-        <dt class="col-sm-2">
-            Last Name
-        </dt>
-        <dd class="col-sm-10">
-            @Model.User.LastName
-        </dd>
-
-        <dt class="col-sm-2">
-            Email
-        </dt>
-        <dd class="col-sm-10">
-            @Model.User.Email
-        </dd>
-
-        <dt class="col-sm-2">
-            Phone
-        </dt>
-        <dd class="col-sm-10">
-            @Model.User.PhoneNumber
-        </dd>
-
-        <dt class="col-sm-2">
-            Role
-        </dt>
-        <dd class="col-sm-10">
-            @Model.Role
-        </dd>
-    </dl>
+<div class="page-header">
+    <div>
+        <h1>User Details</h1>
+        <p>View the information of the selected user.</p>
+    </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
+<div class="form-page">
+    <div class="form-card">
+        <div class="form-card-header">
+            <h2>@Model.User.FullName</h2>
+            <p>Detailed information about this user.</p>
+        </div>
+
+        <div class="form-card-body">
+            <div class="details-grid">
+                <div class="details-field">
+                    <label>First Name</label>
+                    <input class="form-control form-control-readonly" value="@Model.User.FirstName" readonly />
+                </div>
+
+                <div class="details-field">
+                    <label>Last Name</label>
+                    <input class="form-control form-control-readonly" value="@Model.User.LastName" readonly />
+                </div>
+
+                <div class="details-field">
+                    <label>Email</label>
+                    <input class="form-control form-control-readonly" value="@Model.User.Email" readonly />
+                </div>
+
+                <div class="details-field">
+                    <label>Phone Number</label>
+                    <input class="form-control form-control-readonly" value="@Model.User.PhoneNumber" readonly />
+                </div>
+
+                <div class="details-field">
+                    <label>Role</label>
+                    <div class="pt-2">
+                        <span class="details-role-badge @roleClass">
+                            @Model.Role
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a asp-action="Edit" asp-route-id="@Model.User.Id" class="btn btn-primary">Edit User</a>
+                <a asp-action="Index" class="form-back-link">Back to List</a>
+            </div>
+        </div>
+    </div>
 </div>

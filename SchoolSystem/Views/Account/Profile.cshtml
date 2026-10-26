@@ -4,79 +4,180 @@
     ViewData["Title"] = "My Profile";
 }
 
-<h1>My Profile</h1>
+<div class="page-header">
+    <div>
+        <h1>My Profile</h1>
+        <p>Manage your personal information and profile photo.</p>
+    </div>
+</div>
 
-<hr />
 
 @if (TempData["Message"] != null)
 {
-    <div class="alert alert-@TempData["MessageType"]">
+    <div class="alert alert-@TempData["MessageType"] profile-alert">
+        <i class="bi bi-check-circle-fill"></i>
         @TempData["Message"]
     </div>
 }
 
-<div class="row">
-    <div class="col-md-6">
-        <div class="mb-4">
+
+<div class="profile-card">
+
+    <div class="profile-photo-section">
+
+        <div class="profile-photo-wrapper">
+
             @if (!string.IsNullOrEmpty(Model.ImageFullPath))
             {
                 <img src="@Model.ImageFullPath"
                      alt="Profile photo"
-                     class="rounded-circle"
-                     style="width: 150px; height: 150px; object-fit: cover;" />
+                     class="profile-photo" />
             }
             else
             {
-                <div class="border rounded-circle d-flex align-items-center justify-content-center"
-                     style="width: 150px; height: 150px;">
-                    No photo
+                <div class="profile-photo-placeholder">
+                    <i class="bi bi-person-fill"></i>
                 </div>
             }
+
         </div>
 
-        <form method="post" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <h2>@Model.FirstName @Model.LastName</h2>
 
-            <div class="form-group">
-                <label asp-for="FirstName" class="control-label"></label>
-                <input asp-for="FirstName" class="form-control" />
-                <span asp-validation-for="FirstName" class="text-danger"></span>
-            </div>
+        <span class="profile-role">
+            @Model.Role
+        </span>
 
-            <div class="form-group">
-                <label asp-for="LastName" class="control-label"></label>
-                <input asp-for="LastName" class="form-control" />
-                <span asp-validation-for="LastName" class="text-danger"></span>
-            </div>
+        <p class="profile-email">
+            @Model.Email
+        </p>
 
-            <div class="form-group">
-                <label asp-for="Email" class="control-label"></label>
-                <input asp-for="Email" class="form-control" readonly />
-            </div>
-
-            <div class="form-group">
-                <label asp-for="PhoneNumber" class="control-label"></label>
-                <input asp-for="PhoneNumber" class="form-control" />
-                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Role" class="control-label"></label>
-                <input asp-for="Role" class="form-control" readonly />
-            </div>
-
-            <div class="form-group">
-                <label asp-for="ImageFile" class="control-label"></label>
-                <input asp-for="ImageFile" class="form-control" accept="image/*" />
-                <span asp-validation-for="ImageFile" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
     </div>
+
+
+    <div class="profile-form-section">
+
+        <div class="profile-section-header">
+            <h2>Personal Information</h2>
+            <p>Update your personal details below.</p>
+        </div>
+
+
+        <form method="post"
+              enctype="multipart/form-data">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+
+            <div class="profile-form-grid">
+
+                <div class="form-group">
+                    <label asp-for="FirstName"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="FirstName"
+                           class="form-control" />
+
+                    <span asp-validation-for="FirstName"
+                          class="text-danger">
+                    </span>
+                </div>
+
+
+                <div class="form-group">
+                    <label asp-for="LastName"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="LastName"
+                           class="form-control" />
+
+                    <span asp-validation-for="LastName"
+                          class="text-danger">
+                    </span>
+                </div>
+
+
+                <div class="form-group">
+                    <label asp-for="Email"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="Email"
+                           class="form-control form-control-readonly"
+                           readonly />
+                </div>
+
+
+                <div class="form-group">
+                    <label asp-for="PhoneNumber"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="PhoneNumber"
+                           class="form-control" />
+
+                    <span asp-validation-for="PhoneNumber"
+                          class="text-danger">
+                    </span>
+                </div>
+
+
+                <div class="form-group">
+                    <label asp-for="Role"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="Role"
+                           class="form-control form-control-readonly"
+                           readonly />
+                </div>
+
+            </div>
+
+
+            <div class="profile-photo-upload">
+
+                <div class="profile-section-header">
+                    <h2>Profile Photo</h2>
+                    <p>Upload a new photo to replace your current one.</p>
+                </div>
+
+                <input asp-for="ImageFile"
+                       class="form-control profile-file-input"
+                       accept="image/*" />
+
+                <span asp-validation-for="ImageFile"
+                      class="text-danger">
+                </span>
+
+                <span class="profile-upload-hint">
+                    JPG, PNG or other image format. Maximum size: 5 MB.
+                </span>
+
+            </div>
+
+
+            <div class="profile-actions">
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    <i class="bi bi-check-lg"></i>
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
 </div>
+
 
 @section Scripts {
     @{

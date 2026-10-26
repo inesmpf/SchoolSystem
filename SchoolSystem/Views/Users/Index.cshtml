@@ -4,95 +4,135 @@
     ViewData["Title"] = "Users";
 }
 
-@if (TempData["Message"] != null)
-{
-    var messageType = TempData["MessageType"]?.ToString();
-
-    var toastClass = messageType == "success"
-        ? "text-bg-success"
-        : "text-bg-warning";
-
-    <div class="toast-container position-fixed top-0 end-0 p-3">
-        <div id="userToast"
-             class="toast @toastClass"
-             role="alert"
-             aria-live="assertive"
-             aria-atomic="true">
-
-            <div class="toast-header">
-                <strong class="me-auto">SchoolSystem</strong>
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="toast"
-                        aria-label="Close">
-                </button>
-            </div>
-
-            <div class="toast-body">
-                @TempData["Message"]
-            </div>
-        </div>
+<div class="page-header">
+    <div>
+        <h1>Users</h1>
+        <p>Manage employees and students registered in the system.</p>
     </div>
-}
 
-<h1>Users</h1>
+    <a asp-action="Create" class="btn btn-primary page-header-button">
+        <i class="bi bi-person-plus-fill"></i>
+        Create User
+    </a>
+</div>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create User</a>
-</p>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Role</th>
-            <th></th>
-        </tr>
-    </thead>
+<div class="content-card">
 
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.User.FullName</td>
-                <td>@item.User.Email</td>
-                <td>@item.User.PhoneNumber</td>
-                <td>@item.Role</td>
+    <div class="content-card-header">
+        <div>
+            <h2>User Management</h2>
+            <p>View and manage all registered users.</p>
+        </div>
 
-                <td>
-                    <a asp-action="Edit"
-                       asp-route-id="@item.User.Id"
-                       class="btn btn-warning">
-                        Edit
-                    </a>
+        <span class="content-card-count">
+            @Model.Count() users
+        </span>
+    </div>
 
-                    <a asp-action="Details"
-                       asp-route-id="@item.User.Id"
-                       class="btn btn-info">
-                        Details
-                    </a>
 
-                    <a asp-action="Delete"
-                       asp-route-id="@item.User.Id"
-                       class="btn btn-danger">
-                        Delete
-                    </a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+    <div class="table-responsive">
 
-@section Scripts {
-    <script>
-        const toastElement = document.getElementById('userToast');
+        <table class="table users-table">
 
-        if (toastElement) {
-            const toast = new bootstrap.Toast(toastElement);
-            toast.show();
-        }
-    </script>
-}
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>
+                            <div class="user-table-name">
+
+                                <div class="user-table-avatar">
+                                    @item.User.FirstName.Substring(0, 1).ToUpper()
+                                </div>
+
+                                <span>
+                                    @item.User.FullName
+                                </span>
+
+                            </div>
+                        </td>
+
+                        <td>
+                            @item.User.Email
+                        </td>
+
+                        <td>
+                            @(string.IsNullOrEmpty(item.User.PhoneNumber)
+                                ? "—"
+                                : item.User.PhoneNumber)
+                        </td>
+
+                        <td>
+                            @if (item.Role == "Employee")
+                            {
+                                <span class="role-badge employee">
+                                    Employee
+                                </span>
+                            }
+                            else if (item.Role == "Student")
+                            {
+                                <span class="role-badge student">
+                                    Student
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="role-badge">
+                                    @item.Role
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            <div class="table-actions">
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.User.Id"
+                                   class="table-action-button edit"
+                                   title="Edit">
+
+                                    <i class="bi bi-pencil-fill"></i>
+                                </a>
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.User.Id"
+                                   class="table-action-button details"
+                                   title="Details">
+
+                                    <i class="bi bi-eye-fill"></i>
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.User.Id"
+                                   class="table-action-button delete"
+                                   title="Delete">
+
+                                    <i class="bi bi-trash-fill"></i>
+                                </a>
+
+                            </div>
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
