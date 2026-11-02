@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SchoolSystem.Data;
 using SchoolSystem.Data.Entities;
+using SchoolSystem.Data.Repositories;
 using SchoolSystem.Helpers;
 
 namespace SchoolSystem
@@ -41,6 +42,8 @@ namespace SchoolSystem
             builder.Services.AddTransient<IMailHelper, MailHelper>();
             builder.Services.AddScoped<IBlobHelper, BlobHelper>();
             builder.Services.AddScoped<IProfileHelper, ProfileHelper>();
+
+            builder.Services.AddScoped<ICourseRepository, CourseRepository>();
 
 
             builder.Services.ConfigureApplicationCookie(options =>

@@ -6,9 +6,20 @@ namespace SchoolSystem.Data
 {
     public class DataContext : IdentityDbContext<User>
     {
+        public DbSet<Course> Courses { get; set; }
+
+
         public DataContext(DbContextOptions<DataContext> options) : base(options)
         {
         }
 
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Course>()
+                .HasIndex(c => c.Name)
+                .IsUnique();
+        }
     }
 }
