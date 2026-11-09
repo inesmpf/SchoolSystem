@@ -1,0 +1,115 @@
+﻿@model SchoolSystem.Data.Entities.Subject
+
+@{
+    ViewData["Title"] = "Delete Subject";
+}
+
+<div class="mb-4">
+
+    <h1 class="h3 mb-1">
+        Delete Subject
+    </h1>
+
+    <p class="text-muted mb-0">
+        Confirm the removal of this subject.
+    </p>
+
+</div>
+
+
+<div class="row">
+
+    <div class="col-lg-7 col-xl-6">
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body p-4">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"
+                     role="alert">
+                </div>
+
+
+                <div class="alert alert-warning d-flex align-items-start">
+
+                    <i class="bi bi-exclamation-triangle-fill me-3 fs-5"></i>
+
+                    <div>
+
+                        <strong>
+                            Are you sure you want to delete this subject?
+                        </strong>
+
+                        <div class="mt-1">
+                            This action cannot be undone.
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="border rounded p-3 mb-4">
+
+                    <div class="mb-3">
+
+                        <small class="text-muted d-block mb-1">
+                            Subject Name
+                        </small>
+
+                        <span class="fw-semibold">
+                            @Model.Name
+                        </span>
+
+                    </div>
+
+
+                    <div>
+
+                        <small class="text-muted d-block mb-1">
+                            Weekly Hours
+                        </small>
+
+                        <span class="fw-semibold">
+                            @Model.WeeklyHours
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <form asp-action="Delete">
+
+                    <input type="hidden" asp-for="Id" />
+
+
+                    <div class="d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-danger">
+
+                            <i class="bi bi-trash me-1"></i>
+                            Delete
+
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            Cancel
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

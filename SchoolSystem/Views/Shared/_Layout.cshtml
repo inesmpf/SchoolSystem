@@ -161,7 +161,9 @@
                     </a>
 
 
-                    <span class="sidebar-link sidebar-link-disabled">
+                    <a class="sidebar-link @(currentController == "Subjects" ? "active" : "")"
+                       asp-controller="Subjects"
+                       asp-action="Index">
 
                         <i class="bi bi-journal-bookmark-fill"></i>
 
@@ -169,7 +171,7 @@
                             Subjects
                         </span>
 
-                    </span>
+                    </a>
 
 
                     <span class="sidebar-link sidebar-link-disabled">
@@ -230,6 +232,18 @@
 
                         <span>
                             Courses
+                        </span>
+
+                    </a>
+
+                    <a class="sidebar-link @(currentController == "Subjects" ? "active" : "")"
+                       asp-controller="Subjects"
+                       asp-action="Index">
+
+                        <i class="bi bi-journal-bookmark-fill"></i>
+
+                        <span>
+                            Subjects
                         </span>
 
                     </a>
@@ -486,9 +500,11 @@
                         Courses
                     </a>
 
-                    <span class="public-nav-link public-nav-disabled">
+                    <a class="public-nav-link @(currentController == "Subjects" ? "active" : "")"
+                       asp-controller="Subjects"
+                       asp-action="Index">
                         Subjects
-                    </span>
+                    </a>
 
                     <span class="public-nav-link public-nav-disabled">
                         Classes

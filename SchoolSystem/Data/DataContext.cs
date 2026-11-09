@@ -8,6 +8,8 @@ namespace SchoolSystem.Data
     {
         public DbSet<Course> Courses { get; set; }
 
+        public DbSet<Subject> Subjects { get; set; }
+
 
         public DataContext(DbContextOptions<DataContext> options) : base(options)
         {
@@ -19,6 +21,10 @@ namespace SchoolSystem.Data
 
             modelBuilder.Entity<Course>()
                 .HasIndex(c => c.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<Subject>()
+                .HasIndex(s => s.Name)
                 .IsUnique();
         }
     }

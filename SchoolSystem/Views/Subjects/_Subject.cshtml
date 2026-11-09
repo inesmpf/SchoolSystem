@@ -1,0 +1,17 @@
+﻿@model SchoolSystem.Data.Entities.Subject
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name"
+           class="form-control"
+           placeholder="Enter subject name" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="WeeklyHours" class="form-label"></label>
+    <input asp-for="WeeklyHours"
+           class="form-control"
+           min="1" />
+    <span asp-validation-for="WeeklyHours" class="text-danger"></span>
+</div>
