@@ -10,12 +10,18 @@ namespace SchoolSystem.Data
         private readonly DataContext _context;
         private readonly IUserHelper _userHelper;
 
+
         public SeedDb(DataContext context, IUserHelper userHelper)
         {
             _context = context;
             _userHelper = userHelper;
         }
 
+
+        /// <summary>
+        /// Seeds the database with roles and the default admin user
+        /// </summary>
+        /// <returns>Task</returns>
         public async Task SeedAsync()
         {
             await _context.Database.MigrateAsync();

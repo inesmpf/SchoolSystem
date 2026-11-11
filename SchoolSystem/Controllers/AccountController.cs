@@ -302,6 +302,7 @@ namespace SchoolSystem.Controllers
         }
 
 
+        // GET: ACCOUNT/NotAuthorized
         public IActionResult NotAuthorized()
         {
             return View();

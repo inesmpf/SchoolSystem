@@ -6,6 +6,7 @@ namespace SchoolSystem.Controllers
 {
     public class ErrorsController : Controller
     {
+        // GET: Errors/Error
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
@@ -16,6 +17,7 @@ namespace SchoolSystem.Controllers
         }
 
 
+        // GET: error/404
         [Route("error/404")]
         public IActionResult Error404()
         {
