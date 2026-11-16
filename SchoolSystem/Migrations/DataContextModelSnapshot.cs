@@ -176,6 +176,30 @@ namespace SchoolSystem.Migrations
                     b.ToTable("Courses");
                 });
 
+            modelBuilder.Entity("SchoolSystem.Data.Entities.CourseSubject", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubjectId");
+
+                    b.HasIndex("CourseId", "SubjectId")
+                        .IsUnique();
+
+                    b.ToTable("CourseSubjects");
+                });
+
             modelBuilder.Entity("SchoolSystem.Data.Entities.Subject", b =>
                 {
                     b.Property<int>("Id")
@@ -327,6 +351,35 @@ namespace SchoolSystem.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("SchoolSystem.Data.Entities.CourseSubject", b =>
+                {
+                    b.HasOne("SchoolSystem.Data.Entities.Course", "Course")
+                        .WithMany("CourseSubjects")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolSystem.Data.Entities.Subject", "Subject")
+                        .WithMany("CourseSubjects")
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Subject");
+                });
+
+            modelBuilder.Entity("SchoolSystem.Data.Entities.Course", b =>
+                {
+                    b.Navigation("CourseSubjects");
+                });
+
+            modelBuilder.Entity("SchoolSystem.Data.Entities.Subject", b =>
+                {
+                    b.Navigation("CourseSubjects");
                 });
 #pragma warning restore 612, 618
         }

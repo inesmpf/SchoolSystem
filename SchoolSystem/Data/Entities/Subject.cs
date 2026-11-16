@@ -14,5 +14,7 @@ namespace SchoolSystem.Data.Entities
         [Display(Name = "Weekly Hours")]
         [Range(1, int.MaxValue, ErrorMessage = "The field {0} must be greater than 0.")]
         public int WeeklyHours { get; set; }
+
+        public ICollection<CourseSubject> CourseSubjects { get; set; } = new List<CourseSubject>();
     }
 }

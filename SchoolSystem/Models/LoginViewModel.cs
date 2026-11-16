@@ -8,8 +8,7 @@ namespace SchoolSystem.Models
         [EmailAddress]
         public string Username { get; set; }
 
-        [Required]
-        [MinLength(6)]
+        [Required]     
         public string Password { get; set; }
 
         public bool RememberMe { get; set; }

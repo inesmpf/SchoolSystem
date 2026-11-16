@@ -10,5 +10,7 @@ namespace SchoolSystem.Data.Entities
         [Required(ErrorMessage = "The field {0} is required.")]
         [MaxLength(100, ErrorMessage = "The field {0} only can contain {1} characters length.")]
         public string Name { get; set; }
+
+        public ICollection<CourseSubject> CourseSubjects { get; set; } = new List<CourseSubject>();
     }
 }

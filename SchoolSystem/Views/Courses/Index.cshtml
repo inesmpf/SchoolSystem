@@ -71,6 +71,17 @@
                                             Delete
                                         </a>
                                     }
+
+                                    @if (User.IsInRole("Employee"))
+                                    {
+                                        <a asp-controller="CourseSubjects"
+                                           asp-action="ManageSubjects"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-primary ms-1">
+                                            <i class="bi bi-journal-check"></i>
+                                            Manage Subjects
+                                        </a>
+                                    }
                                 </td>
                             </tr>
                         }
