@@ -155,6 +155,29 @@ namespace SchoolSystem.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("SchoolSystem.Data.Entities.Class", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.ToTable("Classes");
+                });
+
             modelBuilder.Entity("SchoolSystem.Data.Entities.Course", b =>
                 {
                     b.Property<int>("Id")
@@ -353,6 +376,17 @@ namespace SchoolSystem.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SchoolSystem.Data.Entities.Class", b =>
+                {
+                    b.HasOne("SchoolSystem.Data.Entities.Course", "Course")
+                        .WithMany("Classes")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+                });
+
             modelBuilder.Entity("SchoolSystem.Data.Entities.CourseSubject", b =>
                 {
                     b.HasOne("SchoolSystem.Data.Entities.Course", "Course")
@@ -374,6 +408,8 @@ namespace SchoolSystem.Migrations
 
             modelBuilder.Entity("SchoolSystem.Data.Entities.Course", b =>
                 {
+                    b.Navigation("Classes");
+
                     b.Navigation("CourseSubjects");
                 });
 

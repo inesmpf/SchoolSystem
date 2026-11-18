@@ -12,5 +12,7 @@ namespace SchoolSystem.Data.Entities
         public string Name { get; set; }
 
         public ICollection<CourseSubject> CourseSubjects { get; set; } = new List<CourseSubject>();
+
+        public ICollection<Class> Classes { get; set; } = new List<Class>();
     }
 }

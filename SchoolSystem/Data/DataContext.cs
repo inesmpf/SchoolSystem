@@ -12,6 +12,8 @@ namespace SchoolSystem.Data
 
         public DbSet<CourseSubject> CourseSubjects { get; set; }
 
+        public DbSet<Class> Classes { get; set; }
+
 
         public DataContext(DbContextOptions<DataContext> options) : base(options)
         {
@@ -28,6 +30,14 @@ namespace SchoolSystem.Data
             modelBuilder.Entity<Subject>()
                 .HasIndex(s => s.Name)
                 .IsUnique();
+
+            modelBuilder.Entity<Class>(entity =>
+            {
+                entity.HasOne(c => c.Course)
+                    .WithMany(c => c.Classes)
+                    .HasForeignKey(c => c.CourseId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
 
             modelBuilder.Entity<CourseSubject>(entity =>
             {

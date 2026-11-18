@@ -46,6 +46,7 @@ namespace SchoolSystem
             builder.Services.AddScoped<ICourseRepository, CourseRepository>();
             builder.Services.AddScoped<ISubjectRepository, SubjectRepository>();
             builder.Services.AddScoped<ICourseSubjectRepository, CourseSubjectRepository>();
+            builder.Services.AddScoped<IClassRepository, ClassRepository>();
 
 
             builder.Services.ConfigureApplicationCookie(options =>
