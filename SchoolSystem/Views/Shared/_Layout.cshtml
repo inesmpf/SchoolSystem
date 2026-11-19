@@ -178,7 +178,9 @@
                     </a>
 
 
-                    <span class="sidebar-link sidebar-link-disabled">
+                    <a class="sidebar-link @(currentController == "Classes" ? "active" : "")"
+                       asp-controller="Classes"
+                       asp-action="Index">
 
                         <i class="bi bi-door-open-fill"></i>
 
@@ -186,7 +188,7 @@
                             Classes
                         </span>
 
-                    </span>
+                    </a>
 
 
                     <span class="sidebar-link sidebar-link-disabled">
@@ -253,7 +255,9 @@
                     </a>
 
 
-                    <span class="sidebar-link sidebar-link-disabled">
+                    <a class="sidebar-link @(currentController == "Classes" ? "active" : "")"
+                       asp-controller="Classes"
+                       asp-action="Index">
 
                         <i class="bi bi-door-open-fill"></i>
 
@@ -261,7 +265,7 @@
                             Classes
                         </span>
 
-                    </span>
+                    </a>
 
 
                     <span class="sidebar-link sidebar-link-disabled">
@@ -510,9 +514,11 @@
                         Subjects
                     </a>
 
-                    <span class="public-nav-link public-nav-disabled">
+                    <a class="public-nav-link @(currentController == "Classes" ? "active" : "")"
+                       asp-controller="Classes"
+                       asp-action="Index">
                         Classes
-                    </span>
+                    </a>
 
                 </nav>
 

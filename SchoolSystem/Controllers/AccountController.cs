@@ -53,7 +53,7 @@ namespace SchoolSystem.Controllers
                 }
             }
 
-            ModelState.AddModelError(string.Empty, "Failed to login");
+            ModelState.AddModelError(string.Empty, "Invalid email or password.");
 
             return View(model);
         }

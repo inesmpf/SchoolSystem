@@ -33,6 +33,9 @@ namespace SchoolSystem.Data
 
             modelBuilder.Entity<Class>(entity =>
             {
+                entity.HasIndex(c => c.Name)
+                    .IsUnique();
+
                 entity.HasOne(c => c.Course)
                     .WithMany(c => c.Classes)
                     .HasForeignKey(c => c.CourseId)

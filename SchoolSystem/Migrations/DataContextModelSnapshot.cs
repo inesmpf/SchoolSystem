@@ -175,6 +175,9 @@ namespace SchoolSystem.Migrations
 
                     b.HasIndex("CourseId");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
                     b.ToTable("Classes");
                 });
 
