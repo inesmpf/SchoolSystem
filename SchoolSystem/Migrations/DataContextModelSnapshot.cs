@@ -181,6 +181,30 @@ namespace SchoolSystem.Migrations
                     b.ToTable("Classes");
                 });
 
+            modelBuilder.Entity("SchoolSystem.Data.Entities.ClassSubject", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubjectId");
+
+                    b.HasIndex("ClassId", "SubjectId")
+                        .IsUnique();
+
+                    b.ToTable("ClassSubjects");
+                });
+
             modelBuilder.Entity("SchoolSystem.Data.Entities.Course", b =>
                 {
                     b.Property<int>("Id")
@@ -390,6 +414,25 @@ namespace SchoolSystem.Migrations
                     b.Navigation("Course");
                 });
 
+            modelBuilder.Entity("SchoolSystem.Data.Entities.ClassSubject", b =>
+                {
+                    b.HasOne("SchoolSystem.Data.Entities.Class", "Class")
+                        .WithMany("ClassSubjects")
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolSystem.Data.Entities.Subject", "Subject")
+                        .WithMany("ClassSubjects")
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Class");
+
+                    b.Navigation("Subject");
+                });
+
             modelBuilder.Entity("SchoolSystem.Data.Entities.CourseSubject", b =>
                 {
                     b.HasOne("SchoolSystem.Data.Entities.Course", "Course")
@@ -409,6 +452,11 @@ namespace SchoolSystem.Migrations
                     b.Navigation("Subject");
                 });
 
+            modelBuilder.Entity("SchoolSystem.Data.Entities.Class", b =>
+                {
+                    b.Navigation("ClassSubjects");
+                });
+
             modelBuilder.Entity("SchoolSystem.Data.Entities.Course", b =>
                 {
                     b.Navigation("Classes");
@@ -418,6 +466,8 @@ namespace SchoolSystem.Migrations
 
             modelBuilder.Entity("SchoolSystem.Data.Entities.Subject", b =>
                 {
+                    b.Navigation("ClassSubjects");
+
                     b.Navigation("CourseSubjects");
                 });
 #pragma warning restore 612, 618

@@ -13,14 +13,17 @@ namespace SchoolSystem.Controllers
     {
         private readonly IClassRepository _classRepository;
         private readonly ICourseRepository _courseRepository;
+        private readonly IClassSubjectRepository _classSubjectRepository;
 
 
         public ClassesController(
             IClassRepository classRepository,
-            ICourseRepository courseRepository)
+            ICourseRepository courseRepository,
+            IClassSubjectRepository classSubjectRepository)
         {
             _classRepository = classRepository;
             _courseRepository = courseRepository;
+            _classSubjectRepository = classSubjectRepository;
         }
 
 
@@ -48,7 +51,20 @@ namespace SchoolSystem.Controllers
                 return NotFound();
             }
 
-            return View(schoolClass);
+            var classSubjects = await _classSubjectRepository.GetByClassIdAsync(id);
+
+            var model = new ClassDetailsViewModel
+            {
+                Id = schoolClass.Id,
+                Name = schoolClass.Name,
+                CourseName = schoolClass.Course.Name,
+                Subjects = classSubjects
+                    .OrderBy(cs => cs.Subject.Name)
+                    .Select(cs => cs.Subject.Name)
+                    .ToList()
+            };
+
+            return View(model);
         }
 
 

@@ -1,4 +1,4 @@
-﻿@model SchoolSystem.Data.Entities.Class
+﻿@model SchoolSystem.Models.ClassDetailsViewModel
 
 @{
     ViewData["Title"] = "Class Details";
@@ -8,9 +8,6 @@
 
     <div class="mb-4">
         <h2>Class Details</h2>
-        <p class="text-muted mb-0">
-            View class information
-        </p>
     </div>
 
     <div class="card">
@@ -31,7 +28,29 @@
                 </dt>
 
                 <dd class="col-sm-9">
-                    @Model.Course.Name
+                    @Model.CourseName
+                </dd>
+
+                <dt class="col-sm-3">
+                    Subjects
+                </dt>
+
+                <dd class="col-sm-9">
+                    @if (Model.Subjects.Any())
+                    {
+                        <ul class="mb-0">
+                            @foreach (var subject in Model.Subjects)
+                            {
+                                <li>@subject</li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <span class="text-muted">
+                            No subjects assigned.
+                        </span>
+                    }
                 </dd>
 
             </dl>

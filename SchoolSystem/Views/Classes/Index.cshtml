@@ -67,6 +67,14 @@
                                         <i class="bi bi-trash"></i>
                                         Delete
                                     </a>
+
+                                    <a asp-controller="ClassSubjects"
+                                       asp-action="ManageSubjects"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-primary ms-1">
+                                        <i class="bi bi-journal-check"></i>
+                                        Manage Subjects
+                                    </a>
                                 }
                             </td>
                         </tr>

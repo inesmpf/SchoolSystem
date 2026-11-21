@@ -16,5 +16,7 @@ namespace SchoolSystem.Data.Entities
         public int WeeklyHours { get; set; }
 
         public ICollection<CourseSubject> CourseSubjects { get; set; } = new List<CourseSubject>();
+
+        public ICollection<ClassSubject> ClassSubjects { get; set; } = new List<ClassSubject>();
     }
 }
