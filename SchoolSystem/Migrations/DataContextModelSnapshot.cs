@@ -250,6 +250,34 @@ namespace SchoolSystem.Migrations
                     b.ToTable("CourseSubjects");
                 });
 
+            modelBuilder.Entity("SchoolSystem.Data.Entities.Student", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("StudentPhotoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("Students");
+                });
+
             modelBuilder.Entity("SchoolSystem.Data.Entities.Subject", b =>
                 {
                     b.Property<int>("Id")
@@ -452,9 +480,30 @@ namespace SchoolSystem.Migrations
                     b.Navigation("Subject");
                 });
 
+            modelBuilder.Entity("SchoolSystem.Data.Entities.Student", b =>
+                {
+                    b.HasOne("SchoolSystem.Data.Entities.Class", "Class")
+                        .WithMany("Students")
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolSystem.Data.Entities.User", "User")
+                        .WithOne()
+                        .HasForeignKey("SchoolSystem.Data.Entities.Student", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Class");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("SchoolSystem.Data.Entities.Class", b =>
                 {
                     b.Navigation("ClassSubjects");
+
+                    b.Navigation("Students");
                 });
 
             modelBuilder.Entity("SchoolSystem.Data.Entities.Course", b =>

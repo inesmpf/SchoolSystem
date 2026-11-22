@@ -268,15 +268,12 @@
                     </a>
 
 
-                    <span class="sidebar-link sidebar-link-disabled">
-
+                    <a class="sidebar-link @(currentController == "Students" ? "active" : "")"
+                       asp-controller="Students"
+                       asp-action="Index">
                         <i class="bi bi-person-badge-fill"></i>
-
-                        <span>
-                            Students
-                        </span>
-
-                    </span>
+                        <span>Students</span>
+                    </a>
 
 
                     <span class="sidebar-link sidebar-link-disabled">

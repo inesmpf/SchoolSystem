@@ -1,0 +1,152 @@
+﻿@model SchoolSystem.Models.StudentViewModel
+
+@{
+    ViewData["Title"] = "Edit Student";
+}
+
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h2>Edit Student</h2>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+
+            <form asp-action="Edit"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <input type="hidden"
+                       asp-for="Id" />
+
+                <input type="hidden"
+                       asp-for="StudentPhotoId" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Student Number
+                            </label>
+
+                            <input value="@Model.Id"
+                                   class="form-control"
+                                   readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="UserId"
+                                   class="form-label">
+                                User
+                            </label>
+
+                            <select asp-for="UserId"
+                                    asp-items="ViewBag.UserId"
+                                    class="form-select">
+
+                                <option value="">
+                                    Select a user
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="UserId"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ClassId"
+                                   class="form-label">
+                                Class
+                            </label>
+
+                            <select asp-for="ClassId"
+                                    asp-items="ViewBag.ClassId"
+                                    class="form-select">
+
+                                <option value="">
+                                    Select a class
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="ClassId"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="StudentPhoto"
+                                   class="form-label">
+                                New Student Photo
+                            </label>
+
+                            <input asp-for="StudentPhoto"
+                                   type="file"
+                                   class="form-control"
+                                   accept="image/*" />
+
+                            <div class="form-text">
+                                Leave empty to keep the current photo.
+                            </div>
+
+                            <span asp-validation-for="StudentPhoto"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4 text-center">
+
+                        <label class="form-label">
+                            Current Photo
+                        </label>
+
+                        <div>
+                            <img src="@ViewBag.StudentPhotoUrl"
+                                 alt="Student photo"
+                                 class="img-thumbnail"
+                                 style="width: 200px;
+                            height: 200px;
+                            object-fit: cover;" />
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="d-flex gap-2 mt-3">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Save
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+                        Back to Students
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts
+{
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

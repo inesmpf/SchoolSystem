@@ -16,6 +16,8 @@ namespace SchoolSystem.Data
 
         public DbSet<ClassSubject> ClassSubjects { get; set; }
 
+        public DbSet<Student> Students { get; set; }
+
 
         public DataContext(DbContextOptions<DataContext> options) : base(options)
         {
@@ -73,6 +75,22 @@ namespace SchoolSystem.Data
                 entity.HasOne(cs => cs.Subject)
                     .WithMany(s => s.ClassSubjects)
                     .HasForeignKey(cs => cs.SubjectId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Student>(entity =>
+            {
+                entity.HasIndex(s => s.UserId)
+                    .IsUnique();
+
+                entity.HasOne(s => s.User)
+                    .WithOne()
+                    .HasForeignKey<Student>(s => s.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(s => s.Class)
+                    .WithMany(c => c.Students)
+                    .HasForeignKey(s => s.ClassId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
         }
