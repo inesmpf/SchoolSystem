@@ -15,7 +15,7 @@ namespace SchoolSystem.Models
         public string LastName { get; set; }
 
         [ValidateNever]
-        [Display(Name = "Email")]
+        [Display(Name = "E-mail")]
         public string Email { get; set; }
 
         [MaxLength(20, ErrorMessage = "The field {0} only can contain {1} characters length.")]

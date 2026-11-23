@@ -11,6 +11,13 @@ namespace SchoolSystem.Data.Entities
 
         public User User { get; set; } = null!;
 
+        [Required]
+        public DateTime BirthDate { get; set; }
+
+        [Required]
+        [MaxLength(200)]
+        public string Address { get; set; }
+
         public int ClassId { get; set; }
 
         public Class Class { get; set; } = null!;

@@ -81,13 +81,13 @@ namespace SchoolSystem.Controllers
                 ModelState.AddModelError(nameof(model.StudentPhoto), "Please select a student photo.");
             }
 
-            if (ModelState.IsValid && model.UserId != null && model.ClassId is int classId)
+            if (ModelState.IsValid && model.UserId != null && model.ClassId is int classId && model.BirthDate is DateTime birthDate)
             {
                 var user = await _userHelper.GetUserByIdAsync(model.UserId);
 
                 if (user == null)
                 {
-                    ModelState.AddModelError(nameof(model.UserId), "The selected user does not exist.");
+                    ModelState.AddModelError(nameof(model.UserId), "The selected e-mail does not exist.");
                 }
 
                 else
@@ -96,7 +96,7 @@ namespace SchoolSystem.Controllers
 
                     if (role != "Student")
                     {
-                        ModelState.AddModelError(nameof(model.UserId), "The selected user must have the Student role.");
+                        ModelState.AddModelError(nameof(model.UserId), "The selected e-mail must have the Student role.");
                     }
                 }
 
@@ -104,7 +104,7 @@ namespace SchoolSystem.Controllers
 
                 if (existingStudent != null)
                 {
-                    ModelState.AddModelError(nameof(model.UserId), "This user is already assigned to a student.");
+                    ModelState.AddModelError(nameof(model.UserId), "This e-mail is already assigned to a student.");
                 }
 
                 var classExists = await _classRepository.ExistAsync(classId);
@@ -121,6 +121,8 @@ namespace SchoolSystem.Controllers
                     var student = new Student
                     {
                         UserId = model.UserId,
+                        BirthDate = birthDate,
+                        Address = model.Address,
                         ClassId = classId,
                         StudentPhotoId = photoId
                     };
@@ -144,7 +146,7 @@ namespace SchoolSystem.Controllers
         // GET: Students/Edit/5
         public async Task<IActionResult> Edit(int id)
         {
-            var student = await _studentRepository.GetByIdAsync(id);
+            var student = await _studentRepository.GetByIdWithUserAndClassAsync(id);
 
             if (student == null)
             {
@@ -155,11 +157,12 @@ namespace SchoolSystem.Controllers
             {
                 Id = student.Id,
                 UserId = student.UserId,
+                Email = student.User.Email,
+                BirthDate = student.BirthDate,
+                Address = student.Address,
                 ClassId = student.ClassId,
                 StudentPhotoId = student.StudentPhotoId
             };
-
-            await LoadStudentUsersAsync(student.UserId, student.UserId);
 
             await LoadClassesAsync(student.ClassId);
 
@@ -185,32 +188,8 @@ namespace SchoolSystem.Controllers
                 return NotFound();
             }
 
-            if (ModelState.IsValid && model.UserId != null && model.ClassId is int classId)
+            if (ModelState.IsValid && model.ClassId is int classId && model.BirthDate is DateTime birthDate)
             {
-                var user = await _userHelper.GetUserByIdAsync(model.UserId);
-
-                if (user == null)
-                {
-                    ModelState.AddModelError(nameof(model.UserId), "The selected user does not exist.");
-                }
-
-                else
-                {
-                    var role = await _userHelper.GetUserRoleAsync(user);
-
-                    if (role != "Student")
-                    {
-                        ModelState.AddModelError(nameof(model.UserId), "The selected user must have the Student role.");
-                    }
-                }
-
-                var existingStudent = await _studentRepository.GetByUserIdAsync(model.UserId);
-
-                if (existingStudent != null && existingStudent.Id != id)
-                {
-                    ModelState.AddModelError(nameof(model.UserId), "This user is already assigned to another student.");
-                }
-
                 var classExists = await _classRepository.ExistAsync(classId);
 
                 if (!classExists)
@@ -220,7 +199,8 @@ namespace SchoolSystem.Controllers
 
                 if (ModelState.IsValid)
                 {
-                    student.UserId = model.UserId;
+                    student.BirthDate = birthDate;
+                    student.Address = model.Address;
                     student.ClassId = classId;
 
                     if (model.StudentPhoto != null)
@@ -243,13 +223,21 @@ namespace SchoolSystem.Controllers
                 }
             }
 
+            model.UserId = student.UserId;
             model.StudentPhotoId = student.StudentPhotoId;
 
-            await LoadStudentUsersAsync(model.UserId, student.UserId);
+            var user = await _userHelper.GetUserByIdAsync(student.UserId);
+
+            if (user != null)
+            {
+                model.Email = user.Email;
+            }
 
             await LoadClassesAsync(model.ClassId);
 
-            ViewBag.StudentPhotoUrl = _blobHelper.GetBlobSasUrl(student.StudentPhotoId, "students");
+            ViewBag.StudentPhotoUrl = _blobHelper.GetBlobSasUrl(
+                student.StudentPhotoId,
+                "students");
 
             return View(model);
         }
@@ -310,7 +298,7 @@ namespace SchoolSystem.Controllers
         }
 
 
-        private async Task LoadStudentUsersAsync(string? selectedUserId = null, string? currentUserId = null)
+        private async Task LoadStudentUsersAsync(string? selectedUserId = null)
         {
             var assignedUserIds = await _studentRepository
                 .GetAll()
@@ -329,7 +317,7 @@ namespace SchoolSystem.Controllers
             {
                 var role = await _userHelper.GetUserRoleAsync(user);
 
-                if (role == "Student" && (!assignedUserIds.Contains(user.Id) || user.Id == currentUserId))
+                if (role == "Student" && !assignedUserIds.Contains(user.Id))
                 {
                     items.Add(new SelectListItem
                     {

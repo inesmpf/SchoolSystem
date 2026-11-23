@@ -24,7 +24,7 @@
                 <div class="mb-3">
                     <label asp-for="UserId"
                            class="form-label">
-                        User
+                        E-mail
                     </label>
 
                     <select asp-for="UserId"
@@ -32,12 +32,39 @@
                             class="form-select">
 
                         <option value="">
-                            Select a user
+                            Select an e-mail
                         </option>
 
                     </select>
 
                     <span asp-validation-for="UserId"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="BirthDate"
+                           class="form-label">
+                        Birth Date
+                    </label>
+
+                    <input asp-for="BirthDate"
+                           class="form-control" />
+
+                    <span asp-validation-for="BirthDate"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Address"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="Address"
+                           class="form-control" />
+
+                    <span asp-validation-for="Address"
                           class="text-danger">
                     </span>
                 </div>
@@ -98,8 +125,7 @@
 
 </div>
 
-@section Scripts
-{
+@section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
