@@ -15,7 +15,6 @@ namespace SchoolSystem.Data.Repositories
         public async Task<bool> ExistsByNameAsync(string name, int? excludeId = null)
         {
             return await _context.Classes.AnyAsync(c => c.Name == name && (!excludeId.HasValue || c.Id != excludeId.Value));
-
         }
 
         public IQueryable<Class> GetAllWithCourse()

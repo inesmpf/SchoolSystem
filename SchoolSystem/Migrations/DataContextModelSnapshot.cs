@@ -163,6 +163,11 @@ namespace SchoolSystem.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AcademicYear")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("nvarchar(9)");
+
                     b.Property<int>("CourseId")
                         .HasColumnType("int");
 
@@ -170,6 +175,9 @@ namespace SchoolSystem.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Shift")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 

@@ -57,6 +57,8 @@ namespace SchoolSystem.Controllers
             {
                 Id = schoolClass.Id,
                 Name = schoolClass.Name,
+                AcademicYear = schoolClass.AcademicYear,
+                Shift = schoolClass.Shift,
                 CourseName = schoolClass.Course.Name,
                 Subjects = classSubjects
                     .OrderBy(cs => cs.Subject.Name)
@@ -80,7 +82,7 @@ namespace SchoolSystem.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(ClassViewModel model)
         {
-            if (ModelState.IsValid && model.CourseId is int courseId)
+            if (ModelState.IsValid && model.CourseId is int courseId && model.Shift is Class.ClassShift shift)
             {
                 if (await _classRepository.ExistsByNameAsync(model.Name))
                 {
@@ -99,6 +101,8 @@ namespace SchoolSystem.Controllers
                     var schoolClass = new Class
                     {
                         Name = model.Name,
+                        AcademicYear = model.AcademicYear,
+                        Shift = shift,
                         CourseId = courseId
                     };
 
@@ -131,6 +135,8 @@ namespace SchoolSystem.Controllers
             {
                 Id = schoolClass.Id,
                 Name = schoolClass.Name,
+                AcademicYear = schoolClass.AcademicYear,
+                Shift = schoolClass.Shift,
                 CourseId = schoolClass.CourseId
             };
 
@@ -149,7 +155,7 @@ namespace SchoolSystem.Controllers
                 return NotFound();
             }
 
-            if (ModelState.IsValid && model.CourseId is int courseId)
+            if (ModelState.IsValid && model.CourseId is int courseId && model.Shift is Class.ClassShift shift)
             {
                 if (await _classRepository.ExistsByNameAsync(model.Name, id))
                 {
@@ -173,6 +179,8 @@ namespace SchoolSystem.Controllers
                     }
 
                     schoolClass.Name = model.Name;
+                    schoolClass.AcademicYear = model.AcademicYear;
+                    schoolClass.Shift = shift;
                     schoolClass.CourseId = courseId;
 
                     await _classRepository.UpdateAsync(schoolClass);

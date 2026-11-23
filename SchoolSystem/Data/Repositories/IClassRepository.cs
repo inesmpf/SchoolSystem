@@ -18,7 +18,6 @@ namespace SchoolSystem.Data.Repositories
         /// <returns>Class with course</returns>
         Task<Class?> GetByIdWithCourseAsync(int id);
 
-
         /// <summary>
         /// Checks if a class with the same name exists
         /// </summary>
@@ -26,5 +25,6 @@ namespace SchoolSystem.Data.Repositories
         /// <param name="excludeId">Class ID to exclude</param>
         /// <returns>True or false</returns>
         Task<bool> ExistsByNameAsync(string name, int? excludeId = null);
+
     }
 }

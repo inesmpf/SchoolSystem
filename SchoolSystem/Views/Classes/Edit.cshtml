@@ -40,6 +40,41 @@
                 </div>
 
                 <div class="mb-3">
+                    <label asp-for="AcademicYear"
+                           class="form-label">
+                        Academic Year
+                    </label>
+
+                    <input asp-for="AcademicYear"
+                           class="form-control"
+                           placeholder="2026/2027" />
+
+                    <span asp-validation-for="AcademicYear"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Shift"
+                           class="form-label">
+                    </label>
+
+                    <select asp-for="Shift"
+                            asp-items="Html.GetEnumSelectList<SchoolSystem.Data.Entities.Class.ClassShift>()"
+                            class="form-select">
+
+                        <option value="">
+                            Select a shift
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="Shift"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="mb-3">
                     <label asp-for="CourseId"
                            class="form-label">
                         Course
@@ -79,8 +114,7 @@
 
 </div>
 
-@section Scripts
-{
+@section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
