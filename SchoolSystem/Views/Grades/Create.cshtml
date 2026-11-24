@@ -1,0 +1,515 @@
+﻿@using SchoolSystem.Data.Entities
+@using System.Text.Json
+@model SchoolSystem.Models.GradeEntryViewModel
+
+@{
+    ViewData["Title"] = "Add Grades";
+
+    var studentsJson = JsonSerializer.Serialize(
+        Model.Students,
+        new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        });
+}
+
+<div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Add Grades</h2>
+            <p class="text-muted mb-0">
+                Select the class, subject and assessment information
+            </p>
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back
+        </a>
+    </div>
+
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <form asp-action="Create"
+                  method="post"
+                  id="gradeForm">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="ClassId"
+                               class="form-label">
+                            Class
+                        </label>
+
+                        <select asp-for="ClassId"
+                                asp-items="Model.Classes"
+                                class="form-select"
+                                id="classSelect">
+
+                            <option value="">Select a class</option>
+
+                        </select>
+
+                        <span asp-validation-for="ClassId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="ClassSubjectId"
+                               class="form-label">
+                            Subject
+                        </label>
+
+                        <select asp-for="ClassSubjectId"
+                                asp-items="Model.Subjects"
+                                class="form-select grade-subject-select"
+                                id="subjectSelect"
+                                disabled>
+
+                            <option value="">Select a subject</option>
+
+                        </select>
+
+                        <span asp-validation-for="ClassSubjectId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="Type"
+                               class="form-label">
+                            Assessment Type
+                        </label>
+
+                        <select asp-for="Type"
+                                asp-items="Html.GetEnumSelectList<Grade.AssessmentType>()"
+                                class="form-select">
+
+                            <option value="">Select an assessment type</option>
+
+                        </select>
+
+                        <span asp-validation-for="Type"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="Term"
+                               class="form-label">
+                            School Term
+                        </label>
+
+                        <select asp-for="Term"
+                                asp-items="Html.GetEnumSelectList<Grade.SchoolTerm>()"
+                                class="form-select">
+
+                            <option value="">Select a school term</option>
+
+                        </select>
+
+                        <span asp-validation-for="Term"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="mb-4">
+
+                    <label asp-for="Description"
+                           class="form-label">
+                        Description
+                    </label>
+
+                    <input asp-for="Description"
+                           class="form-control"
+                           placeholder="Example: Oral Presentation" />
+
+                    <span asp-validation-for="Description"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <div id="studentsSection"
+                     class="d-none">
+
+                    <hr />
+
+                    <div class="mb-3">
+                        <h5>Student Grades</h5>
+
+                        <p class="text-muted mb-0">
+                            Enter a grade between 0 and 20 for each student
+                        </p>
+                    </div>
+
+
+                    <div id="gradesGrid"></div>
+
+                    <div id="studentsInputs"></div>
+
+
+                    <div class="d-flex justify-content-end mt-4">
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                id="saveGradesButton"
+                                disabled>
+                            Save Grades
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+
+        ej.grids.Grid.Inject(ej.grids.Edit);
+
+
+        const classSelect =
+            document.getElementById("classSelect");
+
+        const subjectSelect =
+            document.getElementById("subjectSelect");
+
+        const studentsSection =
+            document.getElementById("studentsSection");
+
+        const saveGradesButton =
+            document.getElementById("saveGradesButton");
+
+        const gradeForm =
+            document.getElementById("gradeForm");
+
+        const studentsInputs =
+            document.getElementById("studentsInputs");
+
+
+        const initialSubjectId =
+            '@Model.ClassSubjectId';
+
+        let initialStudents =
+                    @Html.Raw(studentsJson);
+
+
+        const grid = new ej.grids.Grid({
+
+            dataSource: [],
+
+            gridLines: "Both",
+
+            editSettings: {
+                allowEditing: true,
+                mode: "Batch"
+            },
+
+            created: function () {
+
+                grid.getContent().addEventListener("click", function (event) {
+
+                    const cell = event.target.closest(".e-rowcell");
+
+                    if (!cell) {
+                        return;
+                    }
+
+                    const row = cell.closest("tr");
+
+                    if (!row) {
+                        return;
+                    }
+
+                    const column = grid.getColumnByIndex(cell.cellIndex);
+
+                    if (column && column.field === "value") {
+
+                        const rowIndex =
+                            parseInt(row.getAttribute("aria-rowindex")) - 1;
+
+                        grid.editModule.editCell(rowIndex, "value");
+                    }
+                });
+            },
+
+            columns: [
+
+                {
+                    field: "studentId",
+                    isPrimaryKey: true,
+                    visible: false
+                },
+
+                {
+                    field: "studentNumber",
+                    headerText: "Student Number",
+                    width: 140,
+                    allowEditing: false
+                },
+
+                {
+                    field: "studentName",
+                    headerText: "Student",
+                    width: 250,
+                    allowEditing: false
+                },
+
+                {
+                    field: "value",
+                    headerText: "Grade",
+                    width: 120,
+                    textAlign: "Right",
+                    editType: "numericedit",
+                    validationRules: {
+                        min: 0,
+                        max: 20
+                    },
+                    edit: {
+                        params: {
+                            min: 0,
+                            max: 20,
+                            decimals: 2,
+                            format: "N2",
+                            showSpinButton: false
+                        }
+                    }
+                }
+
+            ]
+
+        });
+
+
+        grid.appendTo("#gradesGrid");
+
+
+        async function loadClassData(classId, restoreValues) {
+
+            subjectSelect.innerHTML =
+                '<option value="">Select a subject</option>';
+
+            subjectSelect.disabled = true;
+
+            studentsSection.classList.add("d-none");
+
+            saveGradesButton.disabled = true;
+
+            grid.dataSource = [];
+            grid.refresh();
+
+
+            if (!classId) {
+                return;
+            }
+
+
+            const subjectsResponse = await fetch(
+                '@Url.Action("GetSubjectsByClass", "Grades")?classId=' + classId
+            );
+
+
+            if (subjectsResponse.ok) {
+
+                const subjects =
+                    await subjectsResponse.json();
+
+
+                subjects.forEach(subject => {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value = subject.id;
+                    option.textContent = subject.name;
+
+                    if (restoreValues &&
+                        subject.id.toString() === initialSubjectId) {
+
+                        option.selected = true;
+                    }
+
+                    subjectSelect.appendChild(option);
+
+                });
+
+
+                subjectSelect.disabled = false;
+            }
+
+
+            const studentsResponse = await fetch(
+                '@Url.Action("GetStudentsByClass", "Grades")?classId=' + classId
+            );
+
+
+            if (!studentsResponse.ok) {
+                return;
+            }
+
+
+            const students =
+                await studentsResponse.json();
+
+
+            if (restoreValues) {
+
+                students.forEach(student => {
+
+                    const previousStudent =
+                        initialStudents.find(
+                            previous => previous.studentId === student.studentId
+                        );
+
+
+                    if (previousStudent) {
+                        student.value = previousStudent.value;
+                    }
+
+                });
+
+            }
+
+
+            grid.dataSource = students;
+            grid.refresh();
+
+
+            if (students.length > 0) {
+
+                studentsSection.classList.remove("d-none");
+                saveGradesButton.disabled = false;
+
+            }
+
+        }
+
+
+        classSelect.addEventListener("change", async function () {
+
+            initialStudents = [];
+
+            await loadClassData(this.value, false);
+
+        });
+
+
+        gradeForm.addEventListener("submit", function () {
+
+            grid.saveCell();
+
+
+            const students =
+                grid.dataSource.map(student => ({ ...student }));
+
+
+            const changes =
+                grid.getBatchChanges();
+
+
+            changes.changedRecords.forEach(changedStudent => {
+
+                const student =
+                    students.find(
+                        student =>
+                            student.studentId === changedStudent.studentId
+                    );
+
+
+                if (student) {
+                    student.value = changedStudent.value;
+                }
+
+            });
+
+
+            studentsInputs.innerHTML = "";
+
+
+            students.forEach((student, index) => {
+
+                const studentIdInput =
+                    document.createElement("input");
+
+                studentIdInput.type = "hidden";
+                studentIdInput.name =
+                    `Students[${index}].StudentId`;
+
+                studentIdInput.value =
+                    student.studentId;
+
+
+                const valueInput =
+                    document.createElement("input");
+
+                valueInput.type = "hidden";
+                valueInput.name =
+                    `Students[${index}].Value`;
+
+                valueInput.value =
+                    student.value ?? "";
+
+
+                studentsInputs.appendChild(studentIdInput);
+                studentsInputs.appendChild(valueInput);
+
+            });
+
+        });
+
+
+        if (classSelect.value) {
+
+            loadClassData(
+                classSelect.value,
+                true
+            );
+
+        }
+
+    </script>
+}

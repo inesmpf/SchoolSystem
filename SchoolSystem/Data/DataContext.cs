@@ -18,6 +18,8 @@ namespace SchoolSystem.Data
 
         public DbSet<Student> Students { get; set; }
 
+        public DbSet<Grade> Grades { get; set; }
+
 
         public DataContext(DbContextOptions<DataContext> options) : base(options)
         {
@@ -91,6 +93,22 @@ namespace SchoolSystem.Data
                 entity.HasOne(s => s.Class)
                     .WithMany(c => c.Students)
                     .HasForeignKey(s => s.ClassId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Grade>(entity =>
+            {
+                entity.Property(g => g.Value)
+                    .HasPrecision(4, 2);
+
+                entity.HasOne(g => g.Student)
+                    .WithMany(s => s.Grades)
+                    .HasForeignKey(g => g.StudentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(g => g.ClassSubject)
+                    .WithMany(cs => cs.Grades)
+                    .HasForeignKey(g => g.ClassSubjectId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
         }

@@ -11,5 +11,7 @@
         public int SubjectId { get; set; }
 
         public Subject Subject { get; set; } = null!;
+
+        public ICollection<Grade> Grades { get; set; } = new List<Grade>();
     }
 }

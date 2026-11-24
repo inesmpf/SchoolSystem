@@ -1,0 +1,161 @@
+﻿@using SchoolSystem.Data.Entities
+@model Grade
+
+@{
+    ViewData["Title"] = "Grade Details";
+}
+
+<div class="container">
+
+    <div class="mb-4">
+        <h2>Grade Details</h2>
+
+        <p class="text-muted mb-0">
+            View the student's assessment information
+        </p>
+    </div>
+
+
+    <div class="card shadow-sm">
+
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between align-items-start mb-4">
+
+                <div>
+                    <h4 class="mb-1">
+                        @Model.Student.User.FullName
+                    </h4>
+
+                    <div class="text-muted">
+                        Student #@Model.Student.Id
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <div class="text-muted small">
+                        Class
+                    </div>
+
+                    <div class="fw-semibold">
+                        @Model.ClassSubject.Class.Name
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="mb-4">
+
+                <div class="text-muted small mb-1">
+                    Subject
+                </div>
+
+                <div class="fw-semibold">
+                    @Model.ClassSubject.Subject.Name
+                </div>
+
+            </div>
+
+
+            <hr class="my-4" />
+
+
+            <h5 class="mb-3">
+                Assessment Information
+            </h5>
+
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="text-muted small mb-2">
+                            Grade
+                        </div>
+
+                        <div class="fs-3 fw-bold">
+                            @Model.Value.ToString("0.##")
+                            <span class="fs-6 fw-normal text-muted">
+                                / 20
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="text-muted small mb-2">
+                            Assessment Type
+                        </div>
+
+                        <div class="fw-semibold">
+                            @Html.DisplayFor(model => model.Type)
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="text-muted small mb-2">
+                            School Term
+                        </div>
+
+                        <div class="fw-semibold">
+                            @Html.DisplayFor(model => model.Term)
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="mt-4">
+
+                <div class="text-muted small mb-2">
+                    Description
+                </div>
+
+                <div class="border rounded p-3">
+                    @(string.IsNullOrWhiteSpace(Model.Description)
+                        ? "No description provided."
+                        : Model.Description)
+                </div>
+
+            </div>
+
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Back
+                </a>
+
+                <a asp-action="Edit"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-primary">
+                    Edit
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

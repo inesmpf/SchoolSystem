@@ -2113,3 +2113,26 @@ body {
         padding: 65px 0;
     }
 }
+
+.grade-subject-select:disabled {
+    background-color: #e9ecef;
+    color: #6c757d;
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.e-grid .e-updatedtd {
+    background-color: inherit !important;
+    color: inherit !important;
+}
+
+.e-grid .e-editedbatchcell {
+    background-color: inherit !important;
+}
+
+.readonly-field {
+    background-color: #e9ecef !important;
+    color: #6c757d !important;
+    opacity: 0.75;
+    cursor: default;
+}

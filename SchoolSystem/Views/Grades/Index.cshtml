@@ -1,0 +1,147 @@
+﻿@using SchoolSystem.Data.Entities
+@model IEnumerable<Grade>
+
+@{
+    ViewData["Title"] = "Grades";
+}
+
+<div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2>Grades</h2>
+
+            <p class="text-muted mb-0">
+                View and manage student grades
+            </p>
+        </div>
+
+        <a asp-action="Create"
+           class="btn btn-primary">
+            Add Grades
+        </a>
+
+    </div>
+
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    No grades have been registered yet.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover table-bordered align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Student Number</th>
+                                <th>Student</th>
+                                <th>Class</th>
+                                <th>Subject</th>
+                                <th>Assessment Type</th>
+                                <th>School Term</th>
+                                <th>Grade</th>
+                                <th>Description</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @item.Student.Id
+                                    </td>
+
+
+                                    <td>
+                                        @item.Student.User.FullName
+                                    </td>
+
+
+                                    <td>
+                                        @item.ClassSubject.Class.Name
+                                    </td>
+
+
+                                    <td>
+                                        @item.ClassSubject.Subject.Name
+                                    </td>
+
+
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Type)
+                                    </td>
+
+
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Term)
+                                    </td>
+
+
+                                    <td>
+                                        <strong>
+                                            @item.Value.ToString("0.##")
+                                        </strong>
+                                    </td>
+
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(item.Description)
+                                            ? "-"
+                                            : item.Description)
+                                    </td>
+
+
+                                    <td class="text-end">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-secondary">
+                                            Details
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Edit
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-danger">
+                                            Delete
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

@@ -23,5 +23,7 @@ namespace SchoolSystem.Data.Entities
         public Class Class { get; set; } = null!;
 
         public Guid StudentPhotoId { get; set; }
+
+        public ICollection<Grade> Grades { get; set; } = new List<Grade>();
     }
 }

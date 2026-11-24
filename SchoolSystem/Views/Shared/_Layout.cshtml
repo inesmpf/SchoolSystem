@@ -33,6 +33,10 @@
 
     <script src="https://cdn.syncfusion.com/ej2/35.1.37/dist/ej2.min.js"></script>
 
+    <script>
+            ej.base.registerLicense('Ngo9BigBOggjGyl/VkN+Xk9FdFRAXWFPY1J0WGFab1xyfldGal1RT3RfQFtiSHxQdEdhWX5ZcHBQQWtfVA==');
+    </script>
+
     <meta charset="utf-8" />
 
     <meta name="viewport"
@@ -275,16 +279,12 @@
                         <span>Students</span>
                     </a>
 
-
-                    <span class="sidebar-link sidebar-link-disabled">
-
-                        <i class="bi bi-bar-chart-fill"></i>
-
-                        <span>
-                            Grades
-                        </span>
-
-                    </span>
+                    <a class="sidebar-link @(currentController == "Grades" ? "active" : "")"
+                       asp-controller="Grades"
+                       asp-action="Index">
+                        <i class="bi bi-person-badge-fill"></i>
+                        <span>Grades</span>
+                    </a>
 
 
                     <span class="sidebar-link sidebar-link-disabled">

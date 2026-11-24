@@ -20,6 +20,15 @@ namespace SchoolSystem.Data.Repositories
                .Include(s => s.Class);
         }
 
+        public async Task<List<Student>> GetByClassIdWithUserAsync(int classId)
+        {
+            return await _context.Students
+                .AsNoTracking()
+                .Include(s => s.User)
+                .Where(s => s.ClassId == classId)
+                .ToListAsync();
+        }
+
         public async Task<Student?> GetByIdWithUserAndClassAsync(int id)
         {
             return await _context.Students

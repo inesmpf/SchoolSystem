@@ -23,5 +23,12 @@ namespace SchoolSystem.Data.Repositories
         /// <param name="userId">User ID</param>
         /// <returns>Student</returns>
         Task<Student?> GetByUserIdAsync(string userId);
+
+        /// <summary>
+        /// Gets all students from a class with their user information
+        /// </summary>
+        /// <param name="classId">Class ID</param>
+        /// <returns>Students</returns>
+        Task<List<Student>> GetByClassIdWithUserAsync(int classId);
     }
 }
