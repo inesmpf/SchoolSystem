@@ -18,12 +18,12 @@ namespace SchoolSystem.Data.Entities
         [MaxLength(200)]
         public string Address { get; set; }
 
-        public int ClassId { get; set; }
-
-        public Class Class { get; set; } = null!;
-
         public Guid StudentPhotoId { get; set; }
 
+        public bool IsActive { get; set; } = true;
+
         public ICollection<Grade> Grades { get; set; } = new List<Grade>();
+
+        public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
     }
 }

@@ -23,5 +23,12 @@ namespace SchoolSystem.Data.Repositories
         /// <param name="grades">Grades to create</param>
         /// <returns>Async operation</returns>
         Task CreateRangeAsync(IEnumerable<Grade> grades);
+
+        /// <summary>
+        /// Checks if a student has grades
+        /// </summary>
+        /// <param name="studentId">Student ID</param>
+        /// <returns>True or false</returns>
+        Task<bool> HasGradesByStudentIdAsync(int studentId);
     }
 }

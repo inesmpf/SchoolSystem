@@ -20,6 +20,8 @@ namespace SchoolSystem.Data
 
         public DbSet<Grade> Grades { get; set; }
 
+        public DbSet<Enrollment> Enrollments { get; set; }
+
 
         public DataContext(DbContextOptions<DataContext> options) : base(options)
         {
@@ -82,17 +84,15 @@ namespace SchoolSystem.Data
 
             modelBuilder.Entity<Student>(entity =>
             {
+                entity.Property(s => s.IsActive)
+                    .HasDefaultValue(true);
+
                 entity.HasIndex(s => s.UserId)
                     .IsUnique();
 
                 entity.HasOne(s => s.User)
                     .WithOne()
                     .HasForeignKey<Student>(s => s.UserId)
-                    .OnDelete(DeleteBehavior.Restrict);
-
-                entity.HasOne(s => s.Class)
-                    .WithMany(c => c.Students)
-                    .HasForeignKey(s => s.ClassId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
@@ -109,6 +109,26 @@ namespace SchoolSystem.Data
                 entity.HasOne(g => g.ClassSubject)
                     .WithMany(cs => cs.Grades)
                     .HasForeignKey(g => g.ClassSubjectId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Enrollment>(entity =>
+            {
+                entity.HasIndex(e => new { e.StudentId, e.ClassId })
+                    .IsUnique();
+
+                entity.HasIndex(e => e.StudentId)
+                    .IsUnique()
+                    .HasFilter("[IsActive] = 1");
+
+                entity.HasOne(e => e.Student)
+                    .WithMany(s => s.Enrollments)
+                    .HasForeignKey(e => e.StudentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Class)
+                    .WithMany(c => c.Enrollments)
+                    .HasForeignKey(e => e.ClassId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
         }

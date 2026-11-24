@@ -12,30 +12,76 @@ namespace SchoolSystem.Data.Repositories
             _context = context;
         }
 
-        public IQueryable<Student> GetAllWithUserAndClass()
+        public async Task DeactivateStudentAsync(int studentId)
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                var student = await _context.Students.FirstOrDefaultAsync(s => s.Id == studentId);
+
+                if (student == null)
+                {
+                    throw new InvalidOperationException("Student not found.");
+                }
+
+                student.IsActive = false;
+
+                var activeEnrollment = await _context.Enrollments
+                    .FirstOrDefaultAsync(e =>
+                        e.StudentId == studentId &&
+                        e.IsActive);
+
+                if (activeEnrollment != null)
+                {
+                    activeEnrollment.IsActive = false;
+                }
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
+
+            catch
+            {
+                await transaction.RollbackAsync();
+
+                throw;
+            }
+        }
+
+        public IQueryable<Student> GetAllActiveWithUserAndEnrollments()
         {
             return _context.Students
-               .AsNoTracking()
-               .Include(s => s.User)
-               .Include(s => s.Class);
+                .AsNoTracking()
+                .Include(s => s.User)
+                .Include(s => s.Enrollments)
+                    .ThenInclude(e => e.Class)
+                .Where(s => s.IsActive);
         }
+
 
         public async Task<List<Student>> GetByClassIdWithUserAsync(int classId)
         {
             return await _context.Students
                 .AsNoTracking()
                 .Include(s => s.User)
-                .Where(s => s.ClassId == classId)
+                .Where(s =>
+                    s.IsActive &&
+                    s.Enrollments.Any(e =>
+                        e.ClassId == classId &&
+                        e.IsActive))
                 .ToListAsync();
         }
 
-        public async Task<Student?> GetByIdWithUserAndClassAsync(int id)
+        public async Task<Student?> GetByIdWithUserAndEnrollmentsAsync(int id)
         {
             return await _context.Students
-               .AsNoTracking()
-               .Include(s => s.User)
-               .Include(s => s.Class)
-               .FirstOrDefaultAsync(s => s.Id == id);
+                .AsNoTracking()
+                .Include(s => s.User)
+                .Include(s => s.Enrollments)
+                    .ThenInclude(e => e.Class)
+                .FirstOrDefaultAsync(s => s.Id == id);
         }
 
         public async Task<Student?> GetByUserIdAsync(string userId)

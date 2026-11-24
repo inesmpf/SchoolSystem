@@ -20,5 +20,12 @@ namespace SchoolSystem.Data.Repositories
                 .Include(cs => cs.Subject)
                 .ToListAsync();
         }
+
+        public async Task<bool> HasClassSubjectsAsync(int classId)
+        {
+            return await _context.ClassSubjects
+                .AsNoTracking()
+                .AnyAsync(cs => cs.ClassId == classId);
+        }
     }
 }

@@ -16,17 +16,24 @@ namespace SchoolSystem.Controllers
         private readonly IClassRepository _classRepository;
         private readonly IUserHelper _userHelper;
         private readonly IBlobHelper _blobHelper;
+        private readonly IEnrollmentRepository _enrollmentRepository;
+        private readonly IGradeRepository _gradeRepository;
 
         public StudentsController(
             IStudentRepository studentRepository,
             IClassRepository classRepository,
             IUserHelper userHelper,
+            IEnrollmentRepository enrollmentRepository,
+            IGradeRepository gradeRepository,
             IBlobHelper blobHelper)
         {
             _studentRepository = studentRepository;
             _classRepository = classRepository;
             _userHelper = userHelper;
+            _enrollmentRepository = enrollmentRepository;
+            _gradeRepository = gradeRepository;
             _blobHelper = blobHelper;
+            
         }
 
 
@@ -34,7 +41,7 @@ namespace SchoolSystem.Controllers
         public async Task<IActionResult> Index()
         {
             var students = await _studentRepository
-                .GetAllWithUserAndClass()
+                .GetAllActiveWithUserAndEnrollments()
                 .OrderBy(s => s.User.FirstName)
                 .ThenBy(s => s.User.LastName)
                 .ToListAsync();
@@ -47,7 +54,7 @@ namespace SchoolSystem.Controllers
         public async Task<IActionResult> Details(int id)
         {
             var student = await _studentRepository
-                .GetByIdWithUserAndClassAsync(id);
+                .GetByIdWithUserAndEnrollmentsAsync(id);
 
             if (student == null)
             {
@@ -123,8 +130,16 @@ namespace SchoolSystem.Controllers
                         UserId = model.UserId,
                         BirthDate = birthDate,
                         Address = model.Address,
-                        ClassId = classId,
-                        StudentPhotoId = photoId
+                        StudentPhotoId = photoId,
+
+                        Enrollments = new List<Enrollment>
+                        {
+                            new Enrollment
+                            {
+                                ClassId = classId,
+                                IsActive = true
+                            }
+                        }
                     };
 
                     await _studentRepository.CreateAsync(student);
@@ -146,9 +161,16 @@ namespace SchoolSystem.Controllers
         // GET: Students/Edit/5
         public async Task<IActionResult> Edit(int id)
         {
-            var student = await _studentRepository.GetByIdWithUserAndClassAsync(id);
+            var student = await _studentRepository.GetByIdWithUserAndEnrollmentsAsync(id);
 
             if (student == null)
+            {
+                return NotFound();
+            }
+
+            var activeEnrollment = student.Enrollments.FirstOrDefault(e => e.IsActive);
+
+            if (activeEnrollment == null)
             {
                 return NotFound();
             }
@@ -160,11 +182,11 @@ namespace SchoolSystem.Controllers
                 Email = student.User.Email,
                 BirthDate = student.BirthDate,
                 Address = student.Address,
-                ClassId = student.ClassId,
+                ClassId = activeEnrollment.ClassId,
                 StudentPhotoId = student.StudentPhotoId
             };
 
-            await LoadClassesAsync(student.ClassId);
+            await LoadClassesAsync(activeEnrollment.ClassId);
 
             ViewBag.StudentPhotoUrl = _blobHelper.GetBlobSasUrl(student.StudentPhotoId, "students");
 
@@ -201,7 +223,6 @@ namespace SchoolSystem.Controllers
                 {
                     student.BirthDate = birthDate;
                     student.Address = model.Address;
-                    student.ClassId = classId;
 
                     if (model.StudentPhoto != null)
                     {
@@ -215,6 +236,8 @@ namespace SchoolSystem.Controllers
                     }
 
                     await _studentRepository.UpdateAsync(student);
+
+                    await _enrollmentRepository.ChangeActiveEnrollmentAsync(student.Id, classId);
 
                     TempData["Message"] = "Student updated successfully.";
                     TempData["MessageType"] = "success";
@@ -246,7 +269,7 @@ namespace SchoolSystem.Controllers
         // GET: Students/Delete/5
         public async Task<IActionResult> Delete(int id)
         {
-            var student = await _studentRepository.GetByIdWithUserAndClassAsync(id);
+            var student = await _studentRepository.GetByIdWithUserAndEnrollmentsAsync(id);
 
             if (student == null)
             {
@@ -270,13 +293,9 @@ namespace SchoolSystem.Controllers
                 return NotFound();
             }
 
-            var photoId = student.StudentPhotoId;
+            await _studentRepository.DeactivateStudentAsync(id);
 
-            await _studentRepository.DeleteAsync(student);
-
-            await _blobHelper.DeleteBlobAsync(photoId, "students");
-
-            TempData["Message"] = "Student deleted successfully.";
+            TempData["Message"] = "Student deactivated successfully.";
             TempData["MessageType"] = "success";
 
             return RedirectToAction(nameof(Index));

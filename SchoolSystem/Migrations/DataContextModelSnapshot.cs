@@ -258,6 +258,37 @@ namespace SchoolSystem.Migrations
                     b.ToTable("CourseSubjects");
                 });
 
+            modelBuilder.Entity("SchoolSystem.Data.Entities.Enrollment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassId");
+
+                    b.HasIndex("StudentId")
+                        .IsUnique()
+                        .HasFilter("[IsActive] = 1");
+
+                    b.HasIndex("StudentId", "ClassId")
+                        .IsUnique();
+
+                    b.ToTable("Enrollments");
+                });
+
             modelBuilder.Entity("SchoolSystem.Data.Entities.Grade", b =>
                 {
                     b.Property<int>("Id")
@@ -311,8 +342,10 @@ namespace SchoolSystem.Migrations
                     b.Property<DateTime>("BirthDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("ClassId")
-                        .HasColumnType("int");
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<Guid>("StudentPhotoId")
                         .HasColumnType("uniqueidentifier");
@@ -322,8 +355,6 @@ namespace SchoolSystem.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ClassId");
 
                     b.HasIndex("UserId")
                         .IsUnique();
@@ -533,6 +564,25 @@ namespace SchoolSystem.Migrations
                     b.Navigation("Subject");
                 });
 
+            modelBuilder.Entity("SchoolSystem.Data.Entities.Enrollment", b =>
+                {
+                    b.HasOne("SchoolSystem.Data.Entities.Class", "Class")
+                        .WithMany("Enrollments")
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolSystem.Data.Entities.Student", "Student")
+                        .WithMany("Enrollments")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Class");
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("SchoolSystem.Data.Entities.Grade", b =>
                 {
                     b.HasOne("SchoolSystem.Data.Entities.ClassSubject", "ClassSubject")
@@ -554,19 +604,11 @@ namespace SchoolSystem.Migrations
 
             modelBuilder.Entity("SchoolSystem.Data.Entities.Student", b =>
                 {
-                    b.HasOne("SchoolSystem.Data.Entities.Class", "Class")
-                        .WithMany("Students")
-                        .HasForeignKey("ClassId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("SchoolSystem.Data.Entities.User", "User")
                         .WithOne()
                         .HasForeignKey("SchoolSystem.Data.Entities.Student", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.Navigation("Class");
 
                     b.Navigation("User");
                 });
@@ -575,7 +617,7 @@ namespace SchoolSystem.Migrations
                 {
                     b.Navigation("ClassSubjects");
 
-                    b.Navigation("Students");
+                    b.Navigation("Enrollments");
                 });
 
             modelBuilder.Entity("SchoolSystem.Data.Entities.ClassSubject", b =>
@@ -592,6 +634,8 @@ namespace SchoolSystem.Migrations
 
             modelBuilder.Entity("SchoolSystem.Data.Entities.Student", b =>
                 {
+                    b.Navigation("Enrollments");
+
                     b.Navigation("Grades");
                 });
 

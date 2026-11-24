@@ -14,15 +14,17 @@
     </div>
 
     <div class="card">
-        <div class="card-body">
+        <div class="card-body p-4">
 
-            <form asp-action="Create" method="post">
+            <form asp-action="Create"
+                  method="post">
 
                 <div asp-validation-summary="ModelOnly"
                      class="text-danger mb-3">
                 </div>
 
                 <div class="mb-3">
+
                     <label asp-for="Name"
                            class="form-label">
                     </label>
@@ -33,9 +35,11 @@
                     <span asp-validation-for="Name"
                           class="text-danger">
                     </span>
+
                 </div>
 
                 <div class="mb-3">
+
                     <label asp-for="AcademicYear"
                            class="form-label">
                         Academic Year
@@ -48,9 +52,11 @@
                     <span asp-validation-for="AcademicYear"
                           class="text-danger">
                     </span>
+
                 </div>
 
                 <div class="mb-3">
+
                     <label asp-for="Shift"
                            class="form-label">
                     </label>
@@ -68,9 +74,11 @@
                     <span asp-validation-for="Shift"
                           class="text-danger">
                     </span>
+
                 </div>
 
                 <div class="mb-3">
+
                     <label asp-for="CourseId"
                            class="form-label">
                         Course
@@ -89,18 +97,22 @@
                     <span asp-validation-for="CourseId"
                           class="text-danger">
                     </span>
+
                 </div>
 
-                <div class="d-flex gap-2">
-                    <button type="submit"
-                            class="btn btn-primary">
-                        Create
-                    </button>
+                <div class="d-flex justify-content-end gap-2 mt-4">
 
                     <a asp-action="Index"
-                       class="btn btn-secondary">
-                        Back to Classes
+                       class="btn btn-outline-secondary">
+                        Cancel
                     </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i>
+                        Create Class
+                    </button>
+
                 </div>
 
             </form>

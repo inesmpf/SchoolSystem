@@ -110,7 +110,8 @@ namespace SchoolSystem.Controllers
             TempData["MessageType"] = "success";
 
             return RedirectToAction(
-                nameof(ManageSubjects),
+                "Details",
+                "Classes",
                 new { id = classId });
         }
     }

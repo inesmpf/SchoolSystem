@@ -35,5 +35,12 @@ namespace SchoolSystem.Data.Repositories
             return await GetAllWithDetails()
                 .FirstOrDefaultAsync(g => g.Id == id);
         }
+
+        public async Task<bool> HasGradesByStudentIdAsync(int studentId)
+        {
+            return await _context.Grades
+                .AsNoTracking()
+                .AnyAsync(g => g.StudentId == studentId);
+        }
     }
 }

@@ -5,17 +5,17 @@ namespace SchoolSystem.Data.Repositories
     public interface IStudentRepository : IGenericRepository<Student>
     {
         /// <summary>
-        /// Gets all students with their user and class
+        /// Gets all active students with their user and enrollments
         /// </summary>
-        /// <returns>Students with user and class</returns>
-        IQueryable<Student> GetAllWithUserAndClass();
+        /// <returns>Active students with user and enrollments</returns>
+        IQueryable<Student> GetAllActiveWithUserAndEnrollments();
 
         /// <summary>
-        /// Gets a student with their user and class
+        /// Gets a student by ID with their user and enrollments
         /// </summary>
         /// <param name="id">Student ID</param>
-        /// <returns>Student with user and class</returns>
-        Task<Student?> GetByIdWithUserAndClassAsync(int id);
+        /// <returns>Student with user and enrollments</returns>
+        Task<Student?> GetByIdWithUserAndEnrollmentsAsync(int id);
 
         /// <summary>
         /// Gets a student by user ID
@@ -25,10 +25,17 @@ namespace SchoolSystem.Data.Repositories
         Task<Student?> GetByUserIdAsync(string userId);
 
         /// <summary>
-        /// Gets all students from a class with their user information
+        /// Gets all students actively enrolled in a class with their user information
         /// </summary>
         /// <param name="classId">Class ID</param>
-        /// <returns>Students</returns>
+        /// <returns>Actively enrolled students</returns>
         Task<List<Student>> GetByClassIdWithUserAsync(int classId);
+
+        /// <summary>
+        /// Deactivates a student and their active enrollment
+        /// </summary>
+        /// <param name="studentId">Student ID</param>
+        /// <returns>Async operation</returns>
+        Task DeactivateStudentAsync(int studentId);
     }
 }

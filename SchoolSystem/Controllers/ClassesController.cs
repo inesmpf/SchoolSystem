@@ -15,15 +15,19 @@ namespace SchoolSystem.Controllers
         private readonly ICourseRepository _courseRepository;
         private readonly IClassSubjectRepository _classSubjectRepository;
 
+        private readonly IEnrollmentRepository _enrollmentRepository;
+
 
         public ClassesController(
             IClassRepository classRepository,
             ICourseRepository courseRepository,
-            IClassSubjectRepository classSubjectRepository)
+            IClassSubjectRepository classSubjectRepository,
+            IEnrollmentRepository enrollmentRepository)
         {
             _classRepository = classRepository;
             _courseRepository = courseRepository;
             _classSubjectRepository = classSubjectRepository;
+            _enrollmentRepository = enrollmentRepository;
         }
 
 
@@ -221,6 +225,19 @@ namespace SchoolSystem.Controllers
             if (schoolClass == null)
             {
                 return NotFound();
+            }
+
+            var hasEnrollments = await _enrollmentRepository.HasEnrollmentsByClassIdAsync(id);
+
+            var hasClassSubjects = await _classSubjectRepository.HasClassSubjectsAsync(id);
+
+            if (hasEnrollments || hasClassSubjects)
+            {
+                TempData["Message"] = "This class cannot be deleted because it is associated with academic records.";
+
+                TempData["MessageType"] = "warning";
+
+                return RedirectToAction(nameof(Index));
             }
 
             await _classRepository.DeleteAsync(schoolClass);
