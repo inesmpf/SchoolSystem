@@ -27,20 +27,14 @@ namespace SchoolSystem.Data.Repositories
                 .Include(g => g.ClassSubject)
                     .ThenInclude(cs => cs.Subject)
                 .Include(g => g.ClassSubject)
-                    .ThenInclude(cs => cs.Class);
+                    .ThenInclude(cs => cs.Class)
+                .Include(g => g.SchoolPeriod);
         }
 
         public async Task<Grade?> GetByIdWithDetailsAsync(int id)
         {
             return await GetAllWithDetails()
                 .FirstOrDefaultAsync(g => g.Id == id);
-        }
-
-        public async Task<bool> HasGradesByStudentIdAsync(int studentId)
-        {
-            return await _context.Grades
-                .AsNoTracking()
-                .AnyAsync(g => g.StudentId == studentId);
         }
     }
 }

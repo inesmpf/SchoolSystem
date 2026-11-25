@@ -11,17 +11,6 @@ namespace SchoolSystem.Data.Entities
             Exam = 3
         }
 
-        public enum SchoolTerm
-        {
-            [Display(Name = "First Term")]
-            FirstTerm = 1,
-
-            [Display(Name = "Second Term")]
-            SecondTerm = 2,
-
-            [Display(Name = "Third Term")]
-            ThirdTerm = 3
-        }
 
         public int Id { get; set; }
 
@@ -29,8 +18,6 @@ namespace SchoolSystem.Data.Entities
         public decimal Value { get; set; }
 
         public AssessmentType Type { get; set; }
-
-        public SchoolTerm Term { get; set; }
 
         public int StudentId { get; set; }
 
@@ -42,5 +29,10 @@ namespace SchoolSystem.Data.Entities
 
         [MaxLength(200)]
         public string? Description { get; set; }
+
+        public int SchoolPeriodId { get; set; }
+
+        public SchoolPeriod SchoolPeriod { get; set; } = null!;
+
     }
 }

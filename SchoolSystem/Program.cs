@@ -51,6 +51,7 @@ namespace SchoolSystem
             builder.Services.AddScoped<IStudentRepository, StudentRepository>();
             builder.Services.AddScoped<IGradeRepository, GradeRepository>();
             builder.Services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
+            builder.Services.AddScoped<ISchoolPeriodRepository, SchoolPeriodRepository>();
 
             builder.Services.ConfigureApplicationCookie(options =>
             {

@@ -304,10 +304,10 @@ namespace SchoolSystem.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<int>("StudentId")
+                    b.Property<int>("SchoolPeriodId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Term")
+                    b.Property<int>("StudentId")
                         .HasColumnType("int");
 
                     b.Property<int>("Type")
@@ -321,9 +321,38 @@ namespace SchoolSystem.Migrations
 
                     b.HasIndex("ClassSubjectId");
 
+                    b.HasIndex("SchoolPeriodId");
+
                     b.HasIndex("StudentId");
 
                     b.ToTable("Grades");
+                });
+
+            modelBuilder.Entity("SchoolSystem.Data.Entities.SchoolPeriod", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AcademicYear")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("nvarchar(9)");
+
+                    b.Property<bool>("IsClosed")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Term")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AcademicYear", "Term")
+                        .IsUnique();
+
+                    b.ToTable("SchoolPeriods");
                 });
 
             modelBuilder.Entity("SchoolSystem.Data.Entities.Student", b =>
@@ -591,6 +620,12 @@ namespace SchoolSystem.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("SchoolSystem.Data.Entities.SchoolPeriod", "SchoolPeriod")
+                        .WithMany("Grades")
+                        .HasForeignKey("SchoolPeriodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("SchoolSystem.Data.Entities.Student", "Student")
                         .WithMany("Grades")
                         .HasForeignKey("StudentId")
@@ -598,6 +633,8 @@ namespace SchoolSystem.Migrations
                         .IsRequired();
 
                     b.Navigation("ClassSubject");
+
+                    b.Navigation("SchoolPeriod");
 
                     b.Navigation("Student");
                 });
@@ -630,6 +667,11 @@ namespace SchoolSystem.Migrations
                     b.Navigation("Classes");
 
                     b.Navigation("CourseSubjects");
+                });
+
+            modelBuilder.Entity("SchoolSystem.Data.Entities.SchoolPeriod", b =>
+                {
+                    b.Navigation("Grades");
                 });
 
             modelBuilder.Entity("SchoolSystem.Data.Entities.Student", b =>

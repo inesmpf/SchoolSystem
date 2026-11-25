@@ -32,7 +32,9 @@
                     </div>
                 </div>
 
+
                 <div class="text-end">
+
                     <div class="text-muted small">
                         Class
                     </div>
@@ -40,6 +42,7 @@
                     <div class="fw-semibold">
                         @Model.ClassSubject.Class.Name
                     </div>
+
                 </div>
 
             </div>
@@ -77,10 +80,13 @@
                         </div>
 
                         <div class="fs-3 fw-bold">
+
                             @Model.Value.ToString("0.##")
+
                             <span class="fs-6 fw-normal text-muted">
                                 / 20
                             </span>
+
                         </div>
 
                     </div>
@@ -110,12 +116,21 @@
                     <div class="border rounded p-3 h-100">
 
                         <div class="text-muted small mb-2">
-                            School Term
+                            School Period
                         </div>
 
                         <div class="fw-semibold">
-                            @Html.DisplayFor(model => model.Term)
+                            @Model.SchoolPeriod.AcademicYear
+                            -
+                            @Html.DisplayFor(model => model.SchoolPeriod.Term)
                         </div>
+
+                        @if (Model.SchoolPeriod.IsClosed)
+                        {
+                            <span class="badge bg-secondary mt-2">
+                                Closed
+                            </span>
+                        }
 
                     </div>
 
@@ -146,11 +161,14 @@
                     Back
                 </a>
 
-                <a asp-action="Edit"
-                   asp-route-id="@Model.Id"
-                   class="btn btn-primary">
-                    Edit
-                </a>
+                @if (!Model.SchoolPeriod.IsClosed)
+                {
+                    <a asp-action="Edit"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-primary">
+                        Edit
+                    </a>
+                }
 
             </div>
 

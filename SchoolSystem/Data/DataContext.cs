@@ -22,6 +22,8 @@ namespace SchoolSystem.Data
 
         public DbSet<Enrollment> Enrollments { get; set; }
 
+        public DbSet<SchoolPeriod> SchoolPeriods { get; set; }
+
 
         public DataContext(DbContextOptions<DataContext> options) : base(options)
         {
@@ -110,6 +112,11 @@ namespace SchoolSystem.Data
                     .WithMany(cs => cs.Grades)
                     .HasForeignKey(g => g.ClassSubjectId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(g => g.SchoolPeriod)
+                    .WithMany(sp => sp.Grades)
+                    .HasForeignKey(g => g.SchoolPeriodId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<Enrollment>(entity =>
@@ -130,6 +137,13 @@ namespace SchoolSystem.Data
                     .WithMany(c => c.Enrollments)
                     .HasForeignKey(e => e.ClassId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+            });
+
+            modelBuilder.Entity<SchoolPeriod>(entity =>
+            {
+                entity.HasIndex(sp => new { sp.AcademicYear, sp.Term })
+                    .IsUnique();
             });
         }
     }

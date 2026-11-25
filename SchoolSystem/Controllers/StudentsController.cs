@@ -306,14 +306,18 @@ namespace SchoolSystem.Controllers
         {
             var classes = await _classRepository
                 .GetAll()
-                .OrderBy(c => c.Name)
+                .OrderByDescending(c => c.AcademicYear)
+                .ThenBy(c => c.Name)
                 .ToListAsync();
 
-            ViewBag.ClassId = new SelectList(
-                classes,
-                "Id",
-                "Name",
-                selectedClassId);
+            ViewBag.ClassId = classes
+                .Select(c => new SelectListItem
+                {
+                    Value = c.Id.ToString(),
+                    Text = $"{c.Name} ({c.AcademicYear})",
+                    Selected = c.Id == selectedClassId
+                })
+                .ToList();
         }
 
 

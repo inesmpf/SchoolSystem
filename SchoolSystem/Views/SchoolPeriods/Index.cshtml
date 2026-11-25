@@ -1,0 +1,210 @@
+﻿@using SchoolSystem.Data.Entities
+@using SchoolSystem.Helpers
+@model IEnumerable<SchoolSystem.Models.SchoolPeriodIndexViewModel>
+
+@{
+    ViewData["Title"] = "School Periods";
+}
+
+<div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="mb-1">School Periods</h2>
+
+            <p class="text-muted mb-0">
+                Manage academic periods and control when grades can be modified
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+
+            <a asp-controller="Grades"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Grades
+
+            </a>
+
+            <a asp-action="Create"
+               class="btn btn-primary">
+
+                <i class="bi bi-plus-lg me-1"></i>
+                Add School Period
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <div class="alert alert-primary bg-primary-subtle border-primary-subtle d-flex align-items-start gap-3 mb-4">
+
+        <i class="bi bi-info-circle-fill text-primary fs-5"></i>
+
+        <div>
+
+            <div class="fw-semibold">
+                School period status
+            </div>
+
+            <div class="small">
+                Closing a school period prevents its grades from being
+                created, edited or deleted. Periods without grades can
+                also be edited or deleted if corrections are required.
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-3">
+
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info mb-0">
+
+                    <i class="bi bi-calendar-x me-1"></i>
+
+                    No school periods have been registered yet.
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover table-bordered align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Academic Year</th>
+                                <th>School Term</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+
+                                    <td class="fw-semibold">
+                                        @item.AcademicYear
+                                    </td>
+
+                                    <td>
+                                        @item.Term.GetDisplayName()
+                                    </td>
+
+                                    <td>
+
+                                        @if (item.IsClosed)
+                                        {
+                                            <span class="badge rounded-pill text-bg-secondary px-3 py-2">
+
+                                                <i class="bi bi-lock-fill me-1"></i>
+                                                Closed
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge rounded-pill text-bg-success px-3 py-2">
+
+                                                <i class="bi bi-unlock-fill me-1"></i>
+                                                Open
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td class="text-end text-nowrap">
+
+                                        @if (!item.HasGrades)
+                                        {
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-primary">
+
+                                                <i class="bi bi-pencil me-1"></i>
+                                                Edit
+
+                                            </a>
+
+                                            <a asp-action="Delete"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-danger">
+
+                                                <i class="bi bi-trash me-1"></i>
+                                                Delete
+
+                                            </a>
+                                        }
+
+
+                                        @if (item.IsClosed)
+                                        {
+                                            <form asp-action="Reopen"
+                                                  asp-route-id="@item.Id"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-success">
+
+                                                    <i class="bi bi-unlock me-1"></i>
+                                                    Reopen
+
+                                                </button>
+
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-action="Close"
+                                                  asp-route-id="@item.Id"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-secondary">
+
+                                                    <i class="bi bi-lock me-1"></i>
+                                                    Close
+
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

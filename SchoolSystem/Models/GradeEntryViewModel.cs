@@ -15,8 +15,9 @@ namespace SchoolSystem.Models
         [Required(ErrorMessage = "Please select an assessment type.")]
         public Grade.AssessmentType? Type { get; set; }
 
-        [Required(ErrorMessage = "Please select a school term.")]
-        public Grade.SchoolTerm? Term { get; set; }
+        [Required(ErrorMessage = "The school period is required.")]
+        [Display(Name = "School Period")]
+        public int? SchoolPeriodId { get; set; }
 
         [MaxLength(200, ErrorMessage = "The field {0} only can contain {1} characters length.")]
         public string? Description { get; set; }
@@ -26,5 +27,7 @@ namespace SchoolSystem.Models
         public List<SelectListItem> Classes { get; set; } = new List<SelectListItem>();
 
         public List<SelectListItem> Subjects { get; set; } = new List<SelectListItem>();
+
+        public List<SelectListItem> SchoolPeriods { get; set; } = new();
     }
 }

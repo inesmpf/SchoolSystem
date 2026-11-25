@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SchoolSystem.Data.Entities;
 using SchoolSystem.Data.Repositories;
+using SchoolSystem.Helpers;
 using SchoolSystem.Models;
 
 namespace SchoolSystem.Controllers
@@ -16,16 +17,20 @@ namespace SchoolSystem.Controllers
         private readonly IClassRepository _classRepository;
         private readonly IClassSubjectRepository _classSubjectRepository;
 
+        private readonly ISchoolPeriodRepository _schoolPeriodRepository;
+
         public GradesController(
             IGradeRepository gradeRepository,
             IStudentRepository studentRepository,
             IClassRepository classRepository,
-            IClassSubjectRepository classSubjectRepository)
+            IClassSubjectRepository classSubjectRepository,
+            ISchoolPeriodRepository schoolPeriodRepository)
         {
             _gradeRepository = gradeRepository;
             _studentRepository = studentRepository;
             _classRepository = classRepository;
             _classSubjectRepository = classSubjectRepository;
+            _schoolPeriodRepository = schoolPeriodRepository;
         }
 
 
@@ -78,28 +83,21 @@ namespace SchoolSystem.Controllers
 
             if (gradedStudents.Count == 0)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    "Please enter at least one grade.");
+                ModelState.AddModelError(string.Empty, "Please enter at least one grade.");
             }
 
 
-            if (model.ClassId is int classId &&
-                model.ClassSubjectId is int classSubjectId)
+            if (model.ClassId is int classId && model.ClassSubjectId is int classSubjectId)
             {
-                var classSubjects =
-                    await _classSubjectRepository.GetByClassIdAsync(classId);
+                var classSubjects = await _classSubjectRepository.GetByClassIdAsync(classId);
 
                 if (!classSubjects.Any(cs => cs.Id == classSubjectId))
                 {
-                    ModelState.AddModelError(
-                        nameof(model.ClassSubjectId),
-                        "The selected subject does not belong to the selected class.");
+                    ModelState.AddModelError(nameof(model.ClassSubjectId), "The selected subject does not belong to the selected class.");
                 }
 
 
-                var students =
-                    await _studentRepository.GetByClassIdWithUserAsync(classId);
+                var students = await _studentRepository.GetByClassIdWithUserAsync(classId);
 
                 foreach (var student in gradedStudents)
                 {
@@ -112,6 +110,30 @@ namespace SchoolSystem.Controllers
                         break;
                     }
                 }
+
+
+                if (model.SchoolPeriodId is int schoolPeriodId)
+                {
+                    var schoolClass = await _classRepository.GetByIdAsync(classId);
+
+                    var schoolPeriod = await _schoolPeriodRepository.GetByIdAsync(schoolPeriodId);
+
+                    if (schoolClass == null ||
+                        schoolPeriod == null ||
+                        schoolPeriod.AcademicYear != schoolClass.AcademicYear)
+                    {
+                        ModelState.AddModelError(
+                            nameof(model.SchoolPeriodId),
+                            "The selected school period does not belong to the selected class.");
+                    }
+
+                    else if (schoolPeriod.IsClosed)
+                    {
+                        ModelState.AddModelError(
+                            nameof(model.SchoolPeriodId),
+                            "The selected school period is closed.");
+                    }
+                }
             }
 
 
@@ -119,6 +141,7 @@ namespace SchoolSystem.Controllers
             {
                 await LoadClassesAsync(model);
                 await LoadSubjectsAsync(model);
+                await LoadSchoolPeriodsAsync(model);
 
                 return View(model);
             }
@@ -129,9 +152,9 @@ namespace SchoolSystem.Controllers
                 {
                     StudentId = s.StudentId,
                     ClassSubjectId = model.ClassSubjectId!.Value,
+                    SchoolPeriodId = model.SchoolPeriodId!.Value,
                     Value = s.Value!.Value,
                     Type = model.Type!.Value,
-                    Term = model.Term!.Value,
                     Description = string.IsNullOrWhiteSpace(model.Description)
                         ? null
                         : model.Description.Trim()
@@ -149,6 +172,37 @@ namespace SchoolSystem.Controllers
         }
 
 
+        // GET: Grades/GetSchoolPeriodsByClass?classId=5
+        public async Task<IActionResult> GetSchoolPeriodsByClass(int classId)
+        {
+            if (classId <= 0)
+            {
+                return BadRequest();
+            }
+
+            var schoolClass = await _classRepository.GetByIdAsync(classId);
+
+            if (schoolClass == null)
+            {
+                return NotFound();
+            }
+
+            var schoolPeriods = await _schoolPeriodRepository.GetByAcademicYearAsync(schoolClass.AcademicYear);
+
+            var result = schoolPeriods
+                .Where(sp => !sp.IsClosed)
+                .OrderBy(sp => sp.Term)
+                .Select(sp => new
+                {
+                    id = sp.Id,
+                    name = sp.Term.GetDisplayName()
+                })
+                .ToList();
+
+            return Json(result);
+        }
+
+
         // GET: Grades/GetSubjectsByClass?classId=5
         public async Task<IActionResult> GetSubjectsByClass(int classId)
         {
@@ -157,8 +211,7 @@ namespace SchoolSystem.Controllers
                 return BadRequest();
             }
 
-            var classSubjects =
-                await _classSubjectRepository.GetByClassIdAsync(classId);
+            var classSubjects = await _classSubjectRepository.GetByClassIdAsync(classId);
 
             var subjects = classSubjects
                 .OrderBy(cs => cs.Subject.Name)
@@ -181,8 +234,7 @@ namespace SchoolSystem.Controllers
                 return BadRequest();
             }
 
-            var students =
-                await _studentRepository.GetByClassIdWithUserAsync(classId);
+            var students = await _studentRepository.GetByClassIdWithUserAsync(classId);
 
             var result = students
                 .OrderBy(s => s.User.FirstName)
@@ -215,20 +267,42 @@ namespace SchoolSystem.Controllers
                 return NotFound();
             }
 
+            if (grade.SchoolPeriod.IsClosed)
+            {
+                TempData["Message"] = "This grade cannot be edited because its school period is closed.";
+                TempData["MessageType"] = "warning";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            var schoolPeriods = await _schoolPeriodRepository.GetByAcademicYearAsync(grade.ClassSubject.Class.AcademicYear);
+
             var model = new GradeViewModel
             {
                 Id = grade.Id,
                 StudentId = grade.StudentId,
                 ClassSubjectId = grade.ClassSubjectId,
+                SchoolPeriodId = grade.SchoolPeriodId,
                 Value = grade.Value,
                 Type = grade.Type,
-                Term = grade.Term,
                 Description = grade.Description,
 
                 StudentNumber = grade.Student.Id,
                 StudentName = grade.Student.User.FullName,
                 ClassName = grade.ClassSubject.Class.Name,
-                SubjectName = grade.ClassSubject.Subject.Name
+                SubjectName = grade.ClassSubject.Subject.Name,
+                SchoolPeriodName = grade.SchoolPeriod.Term.GetDisplayName(),
+
+                SchoolPeriods = schoolPeriods
+                    .Where(sp => !sp.IsClosed)
+                    .OrderBy(sp => sp.Term)
+                    .Select(sp => new SelectListItem
+                    {
+                        Value = sp.Id.ToString(),
+                        Text = sp.Term.GetDisplayName(),
+                        Selected = sp.Id == grade.SchoolPeriodId
+                    })
+                    .ToList()
             };
 
             return View(model);
@@ -244,22 +318,39 @@ namespace SchoolSystem.Controllers
                 return NotFound();
             }
 
-            var grade = await _gradeRepository.GetByIdAsync(id);
+            var gradeWithDetails = await _gradeRepository.GetByIdWithDetailsAsync(id);
 
-            if (grade == null)
+            if (gradeWithDetails == null)
             {
                 return NotFound();
             }
 
+            if (gradeWithDetails.SchoolPeriod.IsClosed)
+            {
+                TempData["Message"] = "This grade cannot be edited because its school period is closed.";
+                TempData["MessageType"] = "warning";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (model.SchoolPeriodId is int schoolPeriodId)
+            {
+                var schoolPeriod = await _schoolPeriodRepository.GetByIdAsync(schoolPeriodId);
+
+                if (schoolPeriod == null || schoolPeriod.AcademicYear != gradeWithDetails.ClassSubject.Class.AcademicYear)
+                {
+                    ModelState.AddModelError(nameof(model.SchoolPeriodId), "The selected school period does not belong to this class.");
+                }
+
+                else if (schoolPeriod.IsClosed)
+                {
+                    ModelState.AddModelError(nameof(model.SchoolPeriodId), "The selected school period is closed.");
+                }
+            }
+
             if (!ModelState.IsValid)
             {
-                var gradeWithDetails =
-                    await _gradeRepository.GetByIdWithDetailsAsync(id);
-
-                if (gradeWithDetails == null)
-                {
-                    return NotFound();
-                }
+                var schoolPeriods = await _schoolPeriodRepository.GetByAcademicYearAsync(gradeWithDetails.ClassSubject.Class.AcademicYear);
 
                 model.StudentId = gradeWithDetails.StudentId;
                 model.ClassSubjectId = gradeWithDetails.ClassSubjectId;
@@ -267,16 +358,33 @@ namespace SchoolSystem.Controllers
                 model.StudentName = gradeWithDetails.Student.User.FullName;
                 model.ClassName = gradeWithDetails.ClassSubject.Class.Name;
                 model.SubjectName = gradeWithDetails.ClassSubject.Subject.Name;
+                model.SchoolPeriodName = gradeWithDetails.SchoolPeriod.Term.GetDisplayName();
+
+                model.SchoolPeriods = schoolPeriods
+                    .Where(sp => !sp.IsClosed)
+                    .OrderBy(sp => sp.Term)
+                    .Select(sp => new SelectListItem
+                    {
+                        Value = sp.Id.ToString(),
+                        Text = sp.Term.GetDisplayName(),
+                        Selected = sp.Id == model.SchoolPeriodId
+                    })
+                    .ToList();
 
                 return View(model);
             }
 
+            var grade = await _gradeRepository.GetByIdAsync(id);
+
+            if (grade == null)
+            {
+                return NotFound();
+            }
+
             grade.Value = model.Value!.Value;
             grade.Type = model.Type!.Value;
-            grade.Term = model.Term!.Value;
-            grade.Description = string.IsNullOrWhiteSpace(model.Description)
-                ? null
-                : model.Description.Trim();
+            grade.SchoolPeriodId = model.SchoolPeriodId!.Value;
+            grade.Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim();
 
             await _gradeRepository.UpdateAsync(grade);
 
@@ -285,7 +393,6 @@ namespace SchoolSystem.Controllers
 
             return RedirectToAction(nameof(Index));
         }
-
 
         // GET: Grades/Delete/5
         public async Task<IActionResult> Delete(int id)
@@ -297,6 +404,14 @@ namespace SchoolSystem.Controllers
                 return NotFound();
             }
 
+            if (grade.SchoolPeriod.IsClosed)
+            {
+                TempData["Message"] = "This grade cannot be deleted because its school period is closed.";
+                TempData["MessageType"] = "warning";
+
+                return RedirectToAction(nameof(Index));
+            }
+
             return View(grade);
         }
 
@@ -305,6 +420,21 @@ namespace SchoolSystem.Controllers
         [HttpPost, ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            var gradeWithDetails = await _gradeRepository.GetByIdWithDetailsAsync(id);
+
+            if (gradeWithDetails == null)
+            {
+                return NotFound();
+            }
+
+            if (gradeWithDetails.SchoolPeriod.IsClosed)
+            {
+                TempData["Message"] = "This grade cannot be deleted because its school period is closed.";
+                TempData["MessageType"] = "warning";
+
+                return RedirectToAction(nameof(Index));
+            }
+
             var grade = await _gradeRepository.GetByIdAsync(id);
 
             if (grade == null)
@@ -348,8 +478,7 @@ namespace SchoolSystem.Controllers
                 return;
             }
 
-            var classSubjects =
-                await _classSubjectRepository.GetByClassIdAsync(classId);
+            var classSubjects = await _classSubjectRepository.GetByClassIdAsync(classId);
 
             model.Subjects = classSubjects
                 .OrderBy(cs => cs.Subject.Name)
@@ -358,6 +487,37 @@ namespace SchoolSystem.Controllers
                     Value = cs.Id.ToString(),
                     Text = cs.Subject.Name,
                     Selected = cs.Id == model.ClassSubjectId
+                })
+                .ToList();
+        }
+
+
+        private async Task LoadSchoolPeriodsAsync(GradeEntryViewModel model)
+        {
+            model.SchoolPeriods = new List<SelectListItem>();
+
+            if (model.ClassId is not int classId)
+            {
+                return;
+            }
+
+            var schoolClass = await _classRepository.GetByIdAsync(classId);
+
+            if (schoolClass == null)
+            {
+                return;
+            }
+
+            var schoolPeriods = await _schoolPeriodRepository.GetByAcademicYearAsync(schoolClass.AcademicYear);
+
+            model.SchoolPeriods = schoolPeriods
+                .Where(sp => !sp.IsClosed)
+                .OrderBy(sp => sp.Term)
+                .Select(sp => new SelectListItem
+                {
+                    Value = sp.Id.ToString(),
+                    Text = sp.Term.GetDisplayName(),
+                    Selected = sp.Id == model.SchoolPeriodId
                 })
                 .ToList();
         }

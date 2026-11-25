@@ -173,22 +173,22 @@
 
                     <div class="col-md-4 mb-3">
 
-                        <label asp-for="Term"
+                        <label asp-for="SchoolPeriodId"
                                class="form-label">
-                            School Term
+                            School Period
                         </label>
 
-                        <select asp-for="Term"
-                                asp-items="Html.GetEnumSelectList<Grade.SchoolTerm>()"
+                        <select asp-for="SchoolPeriodId"
+                                asp-items="Model.SchoolPeriods"
                                 class="form-select">
 
                             <option value="">
-                                Select a school term
+                                Select a school period
                             </option>
 
                         </select>
 
-                        <span asp-validation-for="Term"
+                        <span asp-validation-for="SchoolPeriodId"
                               class="text-danger">
                         </span>
 

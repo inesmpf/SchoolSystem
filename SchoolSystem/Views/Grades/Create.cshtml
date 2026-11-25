@@ -18,6 +18,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2>Add Grades</h2>
+
             <p class="text-muted mb-0">
                 Select the class, subject and assessment information
             </p>
@@ -120,20 +121,22 @@
 
                     <div class="col-md-6 mb-3">
 
-                        <label asp-for="Term"
+                        <label asp-for="SchoolPeriodId"
                                class="form-label">
-                            School Term
+                            School Period
                         </label>
 
-                        <select asp-for="Term"
-                                asp-items="Html.GetEnumSelectList<Grade.SchoolTerm>()"
-                                class="form-select">
+                        <select asp-for="SchoolPeriodId"
+                                asp-items="Model.SchoolPeriods"
+                                class="form-select"
+                                id="schoolPeriodSelect"
+                                disabled>
 
-                            <option value="">Select a school term</option>
+                            <option value="">Select a school period</option>
 
                         </select>
 
-                        <span asp-validation-for="Term"
+                        <span asp-validation-for="SchoolPeriodId"
                               class="text-danger">
                         </span>
 
@@ -218,6 +221,9 @@
         const subjectSelect =
             document.getElementById("subjectSelect");
 
+        const schoolPeriodSelect =
+            document.getElementById("schoolPeriodSelect");
+
         const studentsSection =
             document.getElementById("studentsSection");
 
@@ -233,6 +239,9 @@
 
         const initialSubjectId =
             '@Model.ClassSubjectId';
+
+        const initialSchoolPeriodId =
+            '@Model.SchoolPeriodId';
 
         let initialStudents =
                     @Html.Raw(studentsJson);
@@ -265,14 +274,18 @@
                         return;
                     }
 
-                    const column = grid.getColumnByIndex(cell.cellIndex);
+                    const column =
+                        grid.getColumnByIndex(cell.cellIndex);
 
                     if (column && column.field === "value") {
 
                         const rowIndex =
                             parseInt(row.getAttribute("aria-rowindex")) - 1;
 
-                        grid.editModule.editCell(rowIndex, "value");
+                        grid.editModule.editCell(
+                            rowIndex,
+                            "value"
+                        );
                     }
                 });
             },
@@ -336,6 +349,13 @@
 
             subjectSelect.disabled = true;
 
+
+            schoolPeriodSelect.innerHTML =
+                '<option value="">Select a school period</option>';
+
+            schoolPeriodSelect.disabled = true;
+
+
             studentsSection.classList.add("d-none");
 
             saveGradesButton.disabled = true;
@@ -383,6 +403,40 @@
             }
 
 
+            const schoolPeriodsResponse = await fetch(
+                '@Url.Action("GetSchoolPeriodsByClass", "Grades")?classId=' + classId
+            );
+
+
+            if (schoolPeriodsResponse.ok) {
+
+                const schoolPeriods =
+                    await schoolPeriodsResponse.json();
+
+
+                schoolPeriods.forEach(schoolPeriod => {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value = schoolPeriod.id;
+                    option.textContent = schoolPeriod.name;
+
+                    if (restoreValues &&
+                        schoolPeriod.id.toString() === initialSchoolPeriodId) {
+
+                        option.selected = true;
+                    }
+
+                    schoolPeriodSelect.appendChild(option);
+
+                });
+
+
+                schoolPeriodSelect.disabled = false;
+            }
+
+
             const studentsResponse = await fetch(
                 '@Url.Action("GetStudentsByClass", "Grades")?classId=' + classId
             );
@@ -403,7 +457,8 @@
 
                     const previousStudent =
                         initialStudents.find(
-                            previous => previous.studentId === student.studentId
+                            previous =>
+                                previous.studentId === student.studentId
                         );
 
 
@@ -434,7 +489,10 @@
 
             initialStudents = [];
 
-            await loadClassData(this.value, false);
+            await loadClassData(
+                this.value,
+                false
+            );
 
         });
 
