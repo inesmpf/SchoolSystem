@@ -38,15 +38,29 @@ namespace SchoolSystem.Controllers
 
 
         // GET: Students
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string status = "active")
         {
-            var students = await _studentRepository
-                .GetAllActiveWithUserAndEnrollments()
+            IQueryable<Student> students;
+
+            if (status == "inactive")
+            {
+                students = _studentRepository.GetAllInactiveWithUserAndEnrollments();
+            }
+            else
+            {
+                students = _studentRepository.GetAllActiveWithUserAndEnrollments();
+
+                status = "active";
+            }
+
+            var studentList = await students
                 .OrderBy(s => s.User.FirstName)
                 .ThenBy(s => s.User.LastName)
                 .ToListAsync();
 
-            return View(students);
+            ViewBag.CurrentStatus = status;
+
+            return View(studentList);
         }
 
 
@@ -168,6 +182,14 @@ namespace SchoolSystem.Controllers
                 return NotFound();
             }
 
+            if (!student.IsActive)
+            {
+                TempData["Message"] = "Inactive students cannot be edited. Reactivate the student first.";
+                TempData["MessageType"] = "warning";
+
+                return RedirectToAction(nameof(Index), new { status = "inactive" });
+            }
+
             var activeEnrollment = student.Enrollments.FirstOrDefault(e => e.IsActive);
 
             if (activeEnrollment == null)
@@ -208,6 +230,14 @@ namespace SchoolSystem.Controllers
             if (student == null)
             {
                 return NotFound();
+            }
+
+            if (!student.IsActive)
+            {
+                TempData["Message"] = "Inactive students cannot be edited. Reactivate the student first.";
+                TempData["MessageType"] = "warning";
+
+                return RedirectToAction(nameof(Index), new { status = "inactive" });
             }
 
             if (ModelState.IsValid && model.ClassId is int classId && model.BirthDate is DateTime birthDate)
@@ -276,6 +306,14 @@ namespace SchoolSystem.Controllers
                 return NotFound();
             }
 
+            if (!student.IsActive)
+            {
+                TempData["Message"] = "This student is already inactive.";
+                TempData["MessageType"] = "warning";
+
+                return RedirectToAction(nameof(Index), new { status = "inactive" });
+            }
+
             ViewBag.StudentPhotoUrl = _blobHelper.GetBlobSasUrl(student.StudentPhotoId, "students");
 
             return View(student);
@@ -293,12 +331,133 @@ namespace SchoolSystem.Controllers
                 return NotFound();
             }
 
+            if (!student.IsActive)
+            {
+                TempData["Message"] = "This student is already inactive.";
+                TempData["MessageType"] = "warning";
+
+                return RedirectToAction(nameof(Index), new { status = "inactive" });
+            }
+
             await _studentRepository.DeactivateStudentAsync(id);
 
             TempData["Message"] = "Student deactivated successfully.";
             TempData["MessageType"] = "success";
 
             return RedirectToAction(nameof(Index));
+        }
+
+
+        // GET: Students/Reactivate/5
+        public async Task<IActionResult> Reactivate(int id)
+        {
+            var student = await _studentRepository.GetByIdWithUserAndEnrollmentsAsync(id);
+
+            if (student == null)
+            {
+                return NotFound();
+            }
+
+            if (student.IsActive)
+            {
+                TempData["Message"] = "This student is already active.";
+                TempData["MessageType"] = "warning";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            var classes = await _classRepository
+                .GetAll()
+                .OrderByDescending(c => c.AcademicYear)
+                .ThenBy(c => c.Name)
+                .ToListAsync();
+
+            var model = new ReactivateStudentViewModel
+            {
+                Id = student.Id,
+                StudentNumber = student.Id,
+                StudentName = $"{student.User.FirstName} {student.User.LastName}",
+                Email = student.User.Email ?? string.Empty,
+                Classes = classes
+                    .Select(c => new SelectListItem
+                    {
+                        Value = c.Id.ToString(),
+                        Text = $"{c.Name} ({c.AcademicYear})"
+                    })
+                    .ToList()
+            };
+
+            return View(model);
+        }
+
+
+        // POST: Students/Reactivate/5
+        [HttpPost]
+        public async Task<IActionResult> Reactivate(int id, ReactivateStudentViewModel model)
+        {
+            if (id != model.Id)
+            {
+                return NotFound();
+            }
+
+            var student = await _studentRepository.GetByIdWithUserAndEnrollmentsAsync(id);
+
+            if (student == null)
+            {
+                return NotFound();
+            }
+
+            if (student.IsActive)
+            {
+                TempData["Message"] = "This student is already active.";
+                TempData["MessageType"] = "warning";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (model.ClassId is int classId)
+            {
+                var classExists = await _classRepository.ExistAsync(classId);
+
+                if (!classExists)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.ClassId),
+                        "The selected class does not exist.");
+                }
+            }
+
+            if (ModelState.IsValid && model.ClassId is int selectedClassId)
+            {
+                await _studentRepository
+                    .ReactivateStudentAsync(student.Id, selectedClassId);
+
+                TempData["Message"] = "Student reactivated successfully.";
+                TempData["MessageType"] = "success";
+
+                return RedirectToAction(nameof(Index), new { status = "active" });
+            }
+
+            var classes = await _classRepository
+                .GetAll()
+                .OrderByDescending(c => c.AcademicYear)
+                .ThenBy(c => c.Name)
+                .ToListAsync();
+
+            model.StudentNumber = student.Id;
+            model.StudentName = $"{student.User.FirstName} {student.User.LastName}";
+            model.Email = student.User.Email ?? string.Empty;
+
+            model.Classes = classes
+                .Select(c => new SelectListItem
+                {
+                    Value = c.Id.ToString(),
+                    Text = $"{c.Name} ({c.AcademicYear})",
+                    Selected = c.Id == model.ClassId
+                })
+                .ToList();
+
+            return View(model);
         }
 
 

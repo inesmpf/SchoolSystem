@@ -37,5 +37,19 @@ namespace SchoolSystem.Data.Repositories
         /// <param name="studentId">Student ID</param>
         /// <returns>Async operation</returns>
         Task DeactivateStudentAsync(int studentId);
+
+        /// <summary>
+        /// Reactivates a student and enrolls them in the selected class
+        /// </summary>
+        /// <param name="studentId">Student ID</param>
+        /// <param name="classId">Class ID</param>
+        /// <returns>Async operation</returns>
+        Task ReactivateStudentAsync(int studentId, int classId);
+
+        /// <summary>
+        /// Gets all inactive students with user and enrollment history
+        /// </summary>
+        /// <returns>Inactive students</returns>
+        IQueryable<Student> GetAllInactiveWithUserAndEnrollments();
     }
 }

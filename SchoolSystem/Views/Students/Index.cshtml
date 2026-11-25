@@ -2,45 +2,101 @@
 
 @{
     ViewData["Title"] = "Students";
+
+    var currentStatus = ViewBag.CurrentStatus as string ?? "active";
+    var isInactive = currentStatus == "inactive";
 }
 
 <div class="container py-4">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Students</h2>
+
+        <div>
+            <h2 class="mb-1">Students</h2>
+
+            <p class="text-muted mb-0">
+                Manage active and inactive students.
+            </p>
+        </div>
 
         <a asp-action="Create"
            class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i>
+
+            <i class="bi bi-plus-circle me-1"></i>
             Add Student
+
         </a>
+
     </div>
+
+
+    <ul class="nav nav-tabs mb-4">
+
+        <li class="nav-item">
+            <a asp-action="Index"
+               asp-route-status="active"
+               class="nav-link @(!isInactive ? "active" : "")">
+
+                <i class="bi bi-person-check me-1"></i>
+                Active Students
+
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a asp-action="Index"
+               asp-route-status="inactive"
+               class="nav-link @(isInactive ? "active" : "")">
+
+                <i class="bi bi-person-x me-1"></i>
+                Inactive Students
+
+            </a>
+        </li>
+
+    </ul>
+
 
     @if (Model.Any())
     {
         <div class="card">
+
             <div class="card-body">
 
                 <div class="table-responsive">
+
                     <table class="table table-hover align-middle mb-0">
 
                         <thead>
+
                             <tr>
                                 <th>Student Number</th>
                                 <th>Name</th>
                                 <th>Email</th>
-                                <th>Class</th>
+
+                                @if (isInactive)
+                                {
+                                    <th>Previous Classes</th>
+                                }
+                                else
+                                {
+                                    <th>Class</th>
+                                }
+
                                 <th class="text-end">Actions</th>
                             </tr>
+
                         </thead>
 
                         <tbody>
+
                             @foreach (var student in Model)
                             {
                                 var activeEnrollment = student.Enrollments
                                     .FirstOrDefault(e => e.IsActive);
 
                                 <tr>
+
                                     <td>
                                         @student.Id
                                     </td>
@@ -54,45 +110,119 @@
                                     </td>
 
                                     <td>
-                                        @(activeEnrollment?.Class.Name ?? "No active class")
+
+                                        @if (isInactive)
+                                        {
+                                            if (student.Enrollments.Any())
+                                            {
+                                                @string.Join(
+                                                    ", ",
+                                                    student.Enrollments
+                                                        .OrderByDescending(e => e.Class.AcademicYear)
+                                                        .Select(e => $"{e.Class.Name} ({e.Class.AcademicYear})"))
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">
+                                                    No enrollment history
+                                                </span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (activeEnrollment != null)
+                                            {
+                                                <span>
+                                                    @activeEnrollment.Class.Name
+                                                    (@activeEnrollment.Class.AcademicYear)
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">
+                                                    No active class
+                                                </span>
+                                            }
+                                        }
+
                                     </td>
 
                                     <td class="text-end">
+
                                         <a asp-action="Details"
                                            asp-route-id="@student.Id"
                                            class="btn btn-sm btn-outline-secondary">
+
                                             <i class="bi bi-eye"></i>
                                             Details
+
                                         </a>
 
-                                        <a asp-action="Edit"
-                                           asp-route-id="@student.Id"
-                                           class="btn btn-sm btn-outline-primary ms-1">
-                                            <i class="bi bi-pencil"></i>
-                                            Edit
-                                        </a>
 
-                                        <a asp-action="Delete"
-                                           asp-route-id="@student.Id"
-                                           class="btn btn-sm btn-outline-warning ms-1">
-                                            <i class="bi bi-person-x"></i>
-                                            Deactivate
-                                        </a>
+                                        @if (isInactive)
+                                        {
+                                            <a asp-action="Reactivate"
+                                               asp-route-id="@student.Id"
+                                               class="btn btn-sm btn-outline-success ms-1">
+
+                                                <i class="bi bi-person-check"></i>
+                                                Reactivate
+
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a asp-action="Edit"
+                                               asp-route-id="@student.Id"
+                                               class="btn btn-sm btn-outline-primary ms-1">
+
+                                                <i class="bi bi-pencil"></i>
+                                                Edit
+
+                                            </a>
+
+                                            <a asp-action="Delete"
+                                               asp-route-id="@student.Id"
+                                               class="btn btn-sm btn-outline-danger ms-1">
+
+                                                <i class="bi bi-person-x"></i>
+                                                Deactivate
+
+                                            </a>
+                                        }
+
                                     </td>
+
                                 </tr>
                             }
+
                         </tbody>
 
                     </table>
+
                 </div>
 
             </div>
+
         </div>
     }
     else
     {
         <div class="alert alert-info">
-            No students found.
+
+            @if (isInactive)
+            {
+                <span>
+                    There are currently no inactive students.
+                </span>
+            }
+            else
+            {
+                <span>
+                    There are currently no active students.
+                </span>
+            }
+
         </div>
     }
 

@@ -1,0 +1,157 @@
+﻿@model SchoolSystem.Models.ReactivateStudentViewModel
+
+@{
+    ViewData["Title"] = "Reactivate Student";
+}
+
+<div class="container py-4">
+
+    <div class="mb-4">
+
+        <h2 class="mb-1">
+            Reactivate Student
+        </h2>
+
+        <p class="text-muted mb-0">
+            Reactivate the student and assign an active class.
+        </p>
+
+    </div>
+
+
+    <div class="alert alert-info">
+
+        <div class="d-flex">
+
+            <i class="bi bi-info-circle me-2"></i>
+
+            <div>
+                <strong>Student reactivation</strong>
+
+                <div>
+                    Reactivating a student will restore their active status
+                    and enroll them in the selected class.
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+            <div class="row mb-4">
+
+                <div class="col-md-4">
+
+                    <div class="text-muted small">
+                        Student Number
+                    </div>
+
+                    <div class="fw-semibold">
+                        @Model.StudentNumber
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="text-muted small">
+                        Student Name
+                    </div>
+
+                    <div class="fw-semibold">
+                        @Model.StudentName
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="text-muted small">
+                        Email
+                    </div>
+
+                    <div class="fw-semibold">
+                        @Model.Email
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <hr />
+
+
+            <form asp-action="Reactivate"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                <input asp-for="Id"
+                       type="hidden" />
+
+
+                <div class="mb-4">
+
+                    <label asp-for="ClassId"
+                           class="form-label">
+                    </label>
+
+                    <select asp-for="ClassId"
+                            asp-items="Model.Classes"
+                            class="form-select">
+
+                        <option value="">
+                            Select a class
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="ClassId"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a asp-action="Index"
+                       asp-route-status="inactive"
+                       class="btn btn-outline-secondary">
+
+                        Cancel
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-success">
+
+                        <i class="bi bi-person-check me-1"></i>
+                        Reactivate Student
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts
+{
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
