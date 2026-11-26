@@ -1,0 +1,155 @@
+﻿@model SchoolSystem.Models.MyCourseViewModel
+
+@{
+    ViewData["Title"] = "My Course";
+}
+
+<div class="container">
+
+    <div class="mb-4">
+        <h2 class="mb-1">My Course</h2>
+        <p class="text-muted mb-0">
+            View your current course and subjects.
+        </p>
+    </div>
+
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body p-4">
+
+            <div class="mb-4">
+                <div class="text-muted small mb-1">Course</div>
+
+                <h4 class="mb-0">
+                    @Model.CourseName
+                </h4>
+            </div>
+
+
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="text-muted small mb-1">
+                            Class
+                        </div>
+
+                        <div class="fw-semibold">
+                            @Model.ClassName
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="col-md-3">
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="text-muted small mb-1">
+                            Academic Year
+                        </div>
+
+                        <div class="fw-semibold">
+                            @Model.AcademicYear
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="col-md-3">
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="text-muted small mb-1">
+                            Shift
+                        </div>
+
+                        <div class="fw-semibold">
+                            @Model.Shift
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="col-md-3">
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="text-muted small mb-1">
+                            Weekly Workload
+                        </div>
+
+                        <div class="fw-semibold">
+                            @Model.TotalWeeklyHours h/week
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <h5 class="mb-3">
+                Subjects
+            </h5>
+
+
+            @if (!Model.Subjects.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    No subjects are assigned to your class.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Subject</th>
+
+                                <th class="text-center" style="width: 180px;">
+                                    Weekly Hours
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var subject in Model.Subjects)
+                            {
+                                <tr>
+                                    <td>
+                                        @subject.Name
+                                    </td>
+
+                                    <td class="text-center">
+                                        @subject.WeeklyHours h
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

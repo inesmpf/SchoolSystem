@@ -9,11 +9,12 @@ using SchoolSystem.Models;
 
 namespace SchoolSystem.Controllers
 {
-    [Authorize(Roles = "Employee")]
+    [Authorize(Roles = "Employee,Student")]
     public class StudentsController : Controller
     {
         private readonly IStudentRepository _studentRepository;
         private readonly IClassRepository _classRepository;
+        private readonly IClassSubjectRepository _classSubjectRepository;
         private readonly IUserHelper _userHelper;
         private readonly IBlobHelper _blobHelper;
         private readonly IEnrollmentRepository _enrollmentRepository;
@@ -22,6 +23,7 @@ namespace SchoolSystem.Controllers
         public StudentsController(
             IStudentRepository studentRepository,
             IClassRepository classRepository,
+            IClassSubjectRepository classSubjectRepository,
             IUserHelper userHelper,
             IEnrollmentRepository enrollmentRepository,
             IGradeRepository gradeRepository,
@@ -29,6 +31,7 @@ namespace SchoolSystem.Controllers
         {
             _studentRepository = studentRepository;
             _classRepository = classRepository;
+            _classSubjectRepository = classSubjectRepository;
             _userHelper = userHelper;
             _enrollmentRepository = enrollmentRepository;
             _gradeRepository = gradeRepository;
@@ -38,6 +41,7 @@ namespace SchoolSystem.Controllers
 
 
         // GET: Students
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> Index(string status = "active")
         {
             IQueryable<Student> students;
@@ -65,6 +69,7 @@ namespace SchoolSystem.Controllers
 
 
         // GET: Students/Details/5
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> Details(int id)
         {
             var student = await _studentRepository
@@ -84,6 +89,7 @@ namespace SchoolSystem.Controllers
 
 
         // GET: Students/Create
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> Create()
         {
             await LoadStudentUsersAsync();
@@ -94,6 +100,7 @@ namespace SchoolSystem.Controllers
 
 
         // POST: Students/Create
+        [Authorize(Roles = "Employee")]
         [HttpPost]
         public async Task<IActionResult> Create(StudentViewModel model)
         {
@@ -173,6 +180,7 @@ namespace SchoolSystem.Controllers
 
 
         // GET: Students/Edit/5
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> Edit(int id)
         {
             var student = await _studentRepository.GetByIdWithUserAndEnrollmentsAsync(id);
@@ -217,6 +225,7 @@ namespace SchoolSystem.Controllers
 
 
         // POST: Students/Edit/5
+        [Authorize(Roles = "Employee")]
         [HttpPost]
         public async Task<IActionResult> Edit(int id, StudentViewModel model)
         {
@@ -297,6 +306,7 @@ namespace SchoolSystem.Controllers
 
 
         // GET: Students/Delete/5
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> Delete(int id)
         {
             var student = await _studentRepository.GetByIdWithUserAndEnrollmentsAsync(id);
@@ -321,6 +331,7 @@ namespace SchoolSystem.Controllers
 
 
         // POST: Students/Delete/5
+        [Authorize(Roles = "Employee")]
         [HttpPost, ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
@@ -349,6 +360,7 @@ namespace SchoolSystem.Controllers
 
 
         // GET: Students/Reactivate/5
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> Reactivate(int id)
         {
             var student = await _studentRepository.GetByIdWithUserAndEnrollmentsAsync(id);
@@ -392,6 +404,7 @@ namespace SchoolSystem.Controllers
 
 
         // POST: Students/Reactivate/5
+        [Authorize(Roles = "Employee")]
         [HttpPost]
         public async Task<IActionResult> Reactivate(int id, ReactivateStudentViewModel model)
         {
@@ -456,6 +469,61 @@ namespace SchoolSystem.Controllers
                     Selected = c.Id == model.ClassId
                 })
                 .ToList();
+
+            return View(model);
+        }
+
+
+        // GET: Students/MyCourse
+        [Authorize(Roles = "Student")]
+        public async Task<IActionResult> MyCourse()
+        {
+            var user = await _userHelper.GetUserByEmailAsync(User.Identity!.Name!);
+
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            var student = await _studentRepository
+                .GetAllActiveWithUserAndEnrollments()
+                .FirstOrDefaultAsync(s => s.UserId == user.Id);
+
+            if (student == null)
+            {
+                return NotFound();
+            }
+
+            var activeEnrollment = student.Enrollments.FirstOrDefault(e => e.IsActive);
+
+            if (activeEnrollment == null)
+            {
+                return NotFound();
+            }
+
+            var schoolClass = await _classRepository.GetByIdWithCourseAsync(activeEnrollment.ClassId);
+
+            if (schoolClass == null)
+            {
+                return NotFound();
+            }
+
+            var classSubjects = await _classSubjectRepository.GetByClassIdAsync(schoolClass.Id);
+
+            var subjects = classSubjects
+                .OrderBy(cs => cs.Subject.Name)
+                .Select(cs => cs.Subject)
+                .ToList();
+
+            var model = new MyCourseViewModel
+            {
+                CourseName = schoolClass.Course.Name,
+                ClassName = schoolClass.Name,
+                AcademicYear = schoolClass.AcademicYear,
+                Shift = schoolClass.Shift,
+                TotalWeeklyHours = subjects.Sum(s => s.WeeklyHours),
+                Subjects = subjects
+            };
 
             return View(model);
         }

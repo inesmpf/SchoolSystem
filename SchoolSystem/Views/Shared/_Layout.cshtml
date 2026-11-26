@@ -306,7 +306,9 @@
                     </div>
 
 
-                    <span class="sidebar-link sidebar-link-disabled">
+                    <a class="sidebar-link @(currentController == "Students" && currentAction == "MyCourse" ? "active" : "")"
+                       asp-controller="Students"
+                       asp-action="MyCourse">
 
                         <i class="bi bi-mortarboard-fill"></i>
 
@@ -314,7 +316,7 @@
                             My Course
                         </span>
 
-                    </span>
+                    </a>
 
 
                     <a class="sidebar-link @(currentController == "Grades" && currentAction == "MyGrades" ? "active" : "")"
