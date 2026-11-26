@@ -1,0 +1,144 @@
+﻿@model IEnumerable<SchoolSystem.Models.AbsenceSummaryViewModel>
+
+@{
+    ViewData["Title"] = "Absence Results";
+}
+
+
+<div class="mb-4">
+
+    <h1 class="h3 mb-1">
+        Absence Results
+    </h1>
+
+    <p class="text-muted mb-0">
+        View accumulated absence percentages and student status by subject.
+    </p>
+
+</div>
+
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-body p-3">
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No absence records are available.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table table-hover
+                    table-bordered align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Student</th>
+                            <th>Class</th>
+                            <th>Academic Year</th>
+                            <th>Subject</th>
+
+                            <th class="text-center">
+                                Absence Hours
+                            </th>
+
+                            <th class="text-center">
+                                Total Hours
+                            </th>
+
+                            <th class="text-center">
+                                Absence %
+                            </th>
+
+                            <th class="text-center">
+                                Status
+                            </th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td>
+                                    @item.StudentName
+                                </td>
+
+                                <td>
+                                    @item.ClassName
+                                </td>
+
+                                <td>
+                                    @item.AcademicYear
+                                </td>
+
+                                <td>
+                                    @item.SubjectName
+                                </td>
+
+                                <td class="text-center">
+                                    @item.AbsenceHours h
+                                </td>
+
+                                <td class="text-center">
+                                    @item.TotalHours h
+                                </td>
+
+                                <td class="text-center">
+                                    @item.AbsencePercentage.ToString("0.##")%
+                                </td>
+
+                                <td class="text-center">
+
+                                    @if (!item.IsExcluded.HasValue)
+                                    {
+                                        <span class="badge text-bg-secondary">
+                                            Not Configured
+                                        </span>
+                                    }
+                                    else if (item.IsExcluded.Value)
+                                    {
+                                        <span class="badge text-bg-danger">
+                                            Excluded
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-success">
+                                            Within Limit
+                                        </span>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+
+<div class="d-flex justify-content-end mt-4">
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+        Back
+    </a>
+
+</div>

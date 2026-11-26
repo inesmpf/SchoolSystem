@@ -15,6 +15,10 @@ namespace SchoolSystem.Data.Entities
         [Range(1, int.MaxValue, ErrorMessage = "The field {0} must be greater than 0.")]
         public int WeeklyHours { get; set; }
 
+        [Display(Name = "Total Hours")]
+        [Range(1, int.MaxValue, ErrorMessage = "The field {0} must be greater than 0.")]
+        public int TotalHours { get; set; }
+
         public ICollection<CourseSubject> CourseSubjects { get; set; } = new List<CourseSubject>();
 
         public ICollection<ClassSubject> ClassSubjects { get; set; } = new List<ClassSubject>();

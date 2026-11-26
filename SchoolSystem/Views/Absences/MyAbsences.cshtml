@@ -1,0 +1,239 @@
+﻿@model IEnumerable<SchoolSystem.Models.AbsenceSummaryViewModel>
+
+@{
+    ViewData["Title"] = "My Absences";
+}
+
+
+<div class="mb-4">
+
+    <h1 class="h3 mb-1">
+        My Absences
+    </h1>
+
+    <p class="text-muted mb-0">
+        View your absences and attendance status by subject.
+    </p>
+
+</div>
+
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+
+        <i class="bi bi-info-circle me-1"></i>
+
+        You have no registered absences.
+
+    </div>
+}
+else
+{
+    <div class="row g-4">
+
+        @foreach (var item in Model)
+        {
+            var progressPercentage = item.MaximumAbsencePercentage.HasValue
+                && item.MaximumAbsencePercentage.Value > 0
+                    ? (int)Math.Min(
+                        item.AbsencePercentage /
+                        item.MaximumAbsencePercentage.Value * 100,
+                        100)
+                    : (int)Math.Min(item.AbsencePercentage, 100);
+
+            <div class="col-xl-6">
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex justify-content-between
+                            align-items-start mb-3">
+
+                            <div>
+
+                                <h5 class="mb-1">
+                                    @item.SubjectName
+                                </h5>
+
+                                <div class="text-muted small">
+                                    @item.ClassName · @item.AcademicYear
+                                </div>
+
+                            </div>
+
+
+                            @if (!item.IsExcluded.HasValue)
+                            {
+                                <span class="badge text-bg-secondary">
+                                    Not Configured
+                                </span>
+                            }
+                            else if (item.IsExcluded.Value)
+                            {
+                                <span class="badge text-bg-danger">
+                                    Excluded
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-success">
+                                    Within Limit
+                                </span>
+                            }
+
+                        </div>
+
+
+                        <div class="row g-3 mb-4">
+
+                            <div class="col-4">
+
+                                <div class="border rounded p-3 text-center">
+
+                                    <div class="text-muted small">
+                                        Absences
+                                    </div>
+
+                                    <div class="fw-semibold mt-1">
+                                        @item.AbsenceHours h
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-4">
+
+                                <div class="border rounded p-3 text-center">
+
+                                    <div class="text-muted small">
+                                        Total Hours
+                                    </div>
+
+                                    <div class="fw-semibold mt-1">
+                                        @item.TotalHours h
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-4">
+
+                                <div class="border rounded p-3 text-center">
+
+                                    <div class="text-muted small">
+                                        Absence Rate
+                                    </div>
+
+                                    <div class="fw-semibold mt-1">
+                                        @item.AbsencePercentage.ToString("0.##")%
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="mb-4">
+
+                            <div class="d-flex justify-content-between
+                                small mb-2">
+
+                                <span>
+                                    Absence limit usage
+                                </span>
+
+                                @if (item.MaximumAbsencePercentage.HasValue)
+                                {
+                                    <span class="text-muted">
+                                        Limit:
+                                        @item.MaximumAbsencePercentage.Value.ToString("0.##")%
+                                    </span>
+                                }
+
+                            </div>
+
+
+                            <div class="progress"
+                                 style="height: 8px;">
+
+                                <div class="progress-bar @(item.IsExcluded == true ? "bg-danger" : "bg-success")"
+                                     role="progressbar"
+                                     style="width: @(progressPercentage)%"
+                                     aria-valuenow="@progressPercentage"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div>
+
+                            <h6 class="mb-3">
+                                Absence Records
+                            </h6>
+
+
+                            <div class="table-responsive">
+
+                                <table class="table table-sm
+                                    table-bordered
+                                    align-middle mb-0">
+
+                                    <thead class="table-light">
+
+                                        <tr>
+                                            <th>Date</th>
+
+                                            <th class="text-center"
+                                                style="width: 120px;">
+                                                Hours
+                                            </th>
+                                        </tr>
+
+                                    </thead>
+
+                                    <tbody>
+
+                                        @foreach (var absence in item.Absences)
+                                        {
+                                            <tr>
+
+                                                <td>
+                                                    @absence.Date.ToString("dd/MM/yyyy")
+                                                </td>
+
+                                                <td class="text-center">
+                                                    @absence.Hours h
+                                                </td>
+
+                                            </tr>
+                                        }
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+}

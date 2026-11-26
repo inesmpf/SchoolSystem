@@ -1,0 +1,228 @@
+﻿@model SchoolSystem.Models.AbsenceEntryViewModel
+
+
+<div class="mb-3">
+
+    <label asp-for="ClassId"
+           class="form-label fw-semibold">
+    </label>
+
+    <select asp-for="ClassId"
+            asp-items="Model.Classes"
+            class="form-select"
+            id="classSelect">
+
+        <option value="">
+            Select a class
+        </option>
+
+    </select>
+
+    <span asp-validation-for="ClassId"
+          class="text-danger">
+    </span>
+
+</div>
+
+
+<div class="mb-3">
+
+    <label asp-for="ClassSubjectId"
+           class="form-label fw-semibold">
+    </label>
+
+    <select asp-for="ClassSubjectId"
+            asp-items="Model.Subjects"
+            class="form-select"
+            id="subjectSelect"
+            disabled="@(!Model.ClassId.HasValue ? "disabled" : null)">
+
+        <option value="">
+            Select a subject
+        </option>
+
+    </select>
+
+    <span asp-validation-for="ClassSubjectId"
+          class="text-danger">
+    </span>
+
+</div>
+
+
+<div class="mb-3">
+
+    <label asp-for="StudentId"
+           class="form-label fw-semibold">
+    </label>
+
+    <select asp-for="StudentId"
+            asp-items="Model.Students"
+            class="form-select"
+            id="studentSelect"
+            disabled="@(!Model.ClassId.HasValue ? "disabled" : null)">
+
+        <option value="">
+            Select a student
+        </option>
+
+    </select>
+
+    <span asp-validation-for="StudentId"
+          class="text-danger">
+    </span>
+
+</div>
+
+
+<hr class="my-4" />
+
+
+<div class="mb-3">
+
+    <h6 class="mb-1">
+        Absence Details
+    </h6>
+
+    <p class="text-muted small mb-0">
+        Specify when the absence occurred and how many hours were missed.
+    </p>
+
+</div>
+
+
+<div class="row">
+
+    <div class="col-md-6">
+
+        <div class="mb-3">
+
+            <label asp-for="Date"
+                   class="form-label">
+            </label>
+
+            <input asp-for="Date"
+                   class="form-control" />
+
+            <span asp-validation-for="Date"
+                  class="text-danger">
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-md-6">
+
+        <div class="mb-3">
+
+            <label asp-for="Hours"
+                   class="form-label">
+            </label>
+
+            <input asp-for="Hours"
+                   class="form-control"
+                   min="1"
+                   placeholder="Enter absence hours" />
+
+            <span asp-validation-for="Hours"
+                  class="text-danger">
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const classSelect =
+            document.getElementById("classSelect");
+
+        const subjectSelect =
+            document.getElementById("subjectSelect");
+
+        const studentSelect =
+            document.getElementById("studentSelect");
+
+
+        classSelect.addEventListener("change", async function () {
+
+            const classId = this.value;
+
+
+            subjectSelect.innerHTML =
+                '<option value="">Select a subject</option>';
+
+            studentSelect.innerHTML =
+                '<option value="">Select a student</option>';
+
+
+            subjectSelect.disabled = true;
+            studentSelect.disabled = true;
+
+
+            if (!classId) {
+                return;
+            }
+
+
+            const subjectsResponse =
+                await fetch(`/Absences/GetSubjects?classId=${classId}`);
+
+            const subjects =
+                await subjectsResponse.json();
+
+
+            subjects.forEach(subject => {
+
+                const option =
+                    document.createElement("option");
+
+                option.value = subject.id;
+                option.textContent = subject.name;
+
+                subjectSelect.appendChild(option);
+
+            });
+
+
+            if (subjects.length > 0) {
+                subjectSelect.disabled = false;
+            }
+
+
+            const studentsResponse =
+                await fetch(`/Absences/GetStudents?classId=${classId}`);
+
+            const students =
+                await studentsResponse.json();
+
+
+            students.forEach(student => {
+
+                const option =
+                    document.createElement("option");
+
+                option.value = student.id;
+                option.textContent = student.name;
+
+                studentSelect.appendChild(option);
+
+            });
+
+
+            if (students.length > 0) {
+                studentSelect.disabled = false;
+            }
+
+        });
+
+    });
+
+</script>

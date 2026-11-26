@@ -2136,3 +2136,21 @@ body {
     opacity: 0.75;
     cursor: default;
 }
+
+.settings-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background-color: #f1f3f5;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.form-select:disabled {
+    color: #8a94a3;
+    background-color: #eef1f4;
+    opacity: 1;
+}

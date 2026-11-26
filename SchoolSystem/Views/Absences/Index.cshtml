@@ -1,0 +1,147 @@
+﻿@model IEnumerable<SchoolSystem.Models.AbsenceListViewModel>
+
+@{
+    ViewData["Title"] = "Absences";
+}
+
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+
+    <div>
+        <h1 class="h3 mb-1">
+            Absences
+        </h1>
+
+        <p class="text-muted mb-0">
+            Manage student absences by class and subject.
+        </p>
+    </div>
+
+
+    <div class="d-flex gap-2">
+
+        <a asp-action="Results"
+           class="btn btn-outline-primary">
+
+            <i class="bi bi-bar-chart-fill me-1"></i>
+            View Results
+
+        </a>
+
+        <a asp-action="Create"
+           class="btn btn-primary">
+
+            <i class="bi bi-plus-lg me-1"></i>
+            Add Absence
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-body p-4">
+
+        <ejs-grid id="AbsencesGrid"
+                  dataSource="@Model"
+                  allowPaging="true"
+                  allowSorting="true"
+                  allowFiltering="true"
+                  toolbar="@(new List<string>() { "Search" })">
+
+            <e-grid-pagesettings pageSize="10"></e-grid-pagesettings>
+
+            <e-grid-filtersettings type="Menu"></e-grid-filtersettings>
+
+
+            <e-grid-columns>
+
+                <e-grid-column field="StudentName"
+                               headerText="Student"
+                               width="190">
+                </e-grid-column>
+
+                <e-grid-column field="ClassName"
+                               headerText="Class"
+                               width="140">
+                </e-grid-column>
+
+                <e-grid-column field="SubjectName"
+                               headerText="Subject"
+                               width="190">
+                </e-grid-column>
+
+
+                <e-grid-column field="Date"
+                               headerText="Date"
+                               type="date"
+                               format="dd/MM/yyyy"
+                               textAlign="Center"
+                               headerTextAlign="Center"
+                               width="120">
+                </e-grid-column>
+
+
+                <e-grid-column field="Hours"
+                               headerText="Hours"
+                               textAlign="Center"
+                               headerTextAlign="Center"
+                               width="90">
+                </e-grid-column>
+
+
+                <e-grid-column headerText="Actions"
+                               template="#absenceActions"
+                               textAlign="Center"
+                               headerTextAlign="Center"
+                               allowFiltering="false"
+                               allowSorting="false"
+                               width="170">
+                </e-grid-column>
+
+            </e-grid-columns>
+
+        </ejs-grid>
+
+    </div>
+
+</div>
+
+
+<script id="absenceActions"
+        type="text/x-template">
+
+    <div class="d-flex justify-content-center gap-2">
+
+        <a href="/Absences/Details/${Id}"
+           class="btn btn-sm btn-outline-secondary"
+           title="Details">
+
+            <i class="bi bi-eye"></i>
+
+        </a>
+
+
+        <a href="/Absences/Edit/${Id}"
+           class="btn btn-sm btn-outline-primary"
+           title="Edit">
+
+            <i class="bi bi-pencil"></i>
+
+        </a>
+
+
+        <a href="/Absences/Delete/${Id}"
+           class="btn btn-sm btn-outline-danger"
+           title="Delete">
+
+            <i class="bi bi-trash"></i>
+
+        </a>
+
+    </div>
+
+</script>

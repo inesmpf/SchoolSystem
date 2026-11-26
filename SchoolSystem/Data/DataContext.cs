@@ -24,6 +24,10 @@ namespace SchoolSystem.Data
 
         public DbSet<SchoolPeriod> SchoolPeriods { get; set; }
 
+        public DbSet<Absence> Absences { get; set; }
+
+        public DbSet<SchoolSetting> SchoolSettings { get; set; }
+
 
         public DataContext(DbContextOptions<DataContext> options) : base(options)
         {
@@ -119,6 +123,21 @@ namespace SchoolSystem.Data
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
+            modelBuilder.Entity<Absence>(entity =>
+            {
+                entity.HasIndex(a => new { a.StudentId, a.ClassSubjectId });
+
+                entity.HasOne(a => a.Student)
+                    .WithMany()
+                    .HasForeignKey(a => a.StudentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.ClassSubject)
+                    .WithMany()
+                    .HasForeignKey(a => a.ClassSubjectId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
             modelBuilder.Entity<Enrollment>(entity =>
             {
                 entity.HasIndex(e => new { e.StudentId, e.ClassId })
@@ -144,6 +163,12 @@ namespace SchoolSystem.Data
             {
                 entity.HasIndex(sp => new { sp.AcademicYear, sp.Term })
                     .IsUnique();
+            });
+
+            modelBuilder.Entity<SchoolSetting>(entity =>
+            {
+                entity.Property(s => s.MaximumAbsencePercentage)
+                    .HasPrecision(5, 2);
             });
         }
     }

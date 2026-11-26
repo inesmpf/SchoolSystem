@@ -195,20 +195,21 @@
                     </a>
 
 
-                    <span class="sidebar-link sidebar-link-disabled">
-
-                        <i class="bi bi-person-badge-fill"></i>
-
-                        <span>
-                            Students
-                        </span>
-
-                    </span>
-
-
                     <div class="sidebar-section-title">
                         System
                     </div>
+
+                    <a class="sidebar-link @(currentController == "SchoolSettings" ? "active" : "")"
+                       asp-controller="SchoolSettings"
+                       asp-action="Index">
+
+                        <i class="bi bi-gear-fill"></i>
+
+                        <span>
+                            School Settings
+                        </span>
+
+                    </a>
 
 
                     <span class="sidebar-link sidebar-link-disabled">
@@ -282,12 +283,14 @@
                     <a class="sidebar-link @(currentController == "Grades" ? "active" : "")"
                        asp-controller="Grades"
                        asp-action="Index">
-                        <i class="bi bi-person-badge-fill"></i>
+                        <i class="bi bi-bar-chart-fill"></i>
                         <span>Grades</span>
                     </a>
 
 
-                    <span class="sidebar-link sidebar-link-disabled">
+                    <a class="sidebar-link @(currentController == "Absences" ? "active" : "")"
+                       asp-controller="Absences"
+                       asp-action="Index">
 
                         <i class="bi bi-calendar-x-fill"></i>
 
@@ -295,7 +298,7 @@
                             Absences
                         </span>
 
-                    </span>
+                    </a>
                 }
 
 
@@ -332,7 +335,9 @@
                     </a>
 
 
-                    <span class="sidebar-link sidebar-link-disabled">
+                    <a class="sidebar-link @(currentController == "Absences" && currentAction == "MyAbsences" ? "active" : "")"
+                       asp-controller="Absences"
+                       asp-action="MyAbsences">
 
                         <i class="bi bi-calendar-x-fill"></i>
 
@@ -340,7 +345,7 @@
                             My Absences
                         </span>
 
-                    </span>
+                    </a>
                 }
 
 

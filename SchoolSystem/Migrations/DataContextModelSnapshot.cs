@@ -155,6 +155,35 @@ namespace SchoolSystem.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("SchoolSystem.Data.Entities.Absence", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassSubjectId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Hours")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassSubjectId");
+
+                    b.HasIndex("StudentId", "ClassSubjectId");
+
+                    b.ToTable("Absences");
+                });
+
             modelBuilder.Entity("SchoolSystem.Data.Entities.Class", b =>
                 {
                     b.Property<int>("Id")
@@ -355,6 +384,23 @@ namespace SchoolSystem.Migrations
                     b.ToTable("SchoolPeriods");
                 });
 
+            modelBuilder.Entity("SchoolSystem.Data.Entities.SchoolSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("MaximumAbsencePercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SchoolSettings");
+                });
+
             modelBuilder.Entity("SchoolSystem.Data.Entities.Student", b =>
                 {
                     b.Property<int>("Id")
@@ -403,6 +449,9 @@ namespace SchoolSystem.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("TotalHours")
+                        .HasColumnType("int");
 
                     b.Property<int>("WeeklyHours")
                         .HasColumnType("int");
@@ -542,6 +591,25 @@ namespace SchoolSystem.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("SchoolSystem.Data.Entities.Absence", b =>
+                {
+                    b.HasOne("SchoolSystem.Data.Entities.ClassSubject", "ClassSubject")
+                        .WithMany()
+                        .HasForeignKey("ClassSubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolSystem.Data.Entities.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ClassSubject");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("SchoolSystem.Data.Entities.Class", b =>
