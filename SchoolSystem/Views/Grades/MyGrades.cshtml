@@ -1,0 +1,218 @@
+﻿@using SchoolSystem.Data.Entities
+@model IEnumerable<SchoolSystem.Models.StudentSubjectGradesViewModel>
+
+@{
+    ViewData["Title"] = "My Grades";
+}
+
+<div class="container">
+
+    <div class="mb-4">
+        <h2 class="mb-1">My Grades</h2>
+
+        <p class="text-muted mb-0">
+            View your grades and academic results
+        </p>
+    </div>
+
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+
+            <i class="bi bi-info-circle me-1"></i>
+            No grades are available yet.
+
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var subject in Model)
+            {
+                var firstTerm = subject.PeriodAverages
+                    .FirstOrDefault(p => p.Term == SchoolTerm.FirstTerm);
+
+                var secondTerm = subject.PeriodAverages
+                    .FirstOrDefault(p => p.Term == SchoolTerm.SecondTerm);
+
+                var thirdTerm = subject.PeriodAverages
+                    .FirstOrDefault(p => p.Term == SchoolTerm.ThirdTerm);
+
+                <div class="col-12">
+
+                    <div class="card shadow-sm border-0">
+
+                        <div class="card-body p-4">
+
+                            <div class="d-flex justify-content-between align-items-start mb-4">
+
+                                <div>
+                                    <h4 class="mb-1">
+                                        @subject.SubjectName
+                                    </h4>
+
+                                    <div class="text-muted">
+                                        @subject.ClassName · @subject.AcademicYear
+                                    </div>
+                                </div>
+
+                                @if (subject.IsApproved)
+                                {
+                                    <span class="badge text-bg-success">
+                                        Approved
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-danger">
+                                        Failed
+                                    </span>
+                                }
+
+                            </div>
+
+
+                            <div class="row g-3 mb-4">
+
+                                <div class="col-md-3">
+
+                                    <div class="border rounded p-3 h-100 text-center">
+
+                                        <div class="text-muted small mb-1">
+                                            First Term
+                                        </div>
+
+                                        <div class="fs-5 fw-bold">
+                                            @(firstTerm == null
+                                                ? "-"
+                                                : firstTerm.Average.ToString("0.00"))
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="col-md-3">
+
+                                    <div class="border rounded p-3 h-100 text-center">
+
+                                        <div class="text-muted small mb-1">
+                                            Second Term
+                                        </div>
+
+                                        <div class="fs-5 fw-bold">
+                                            @(secondTerm == null
+                                                ? "-"
+                                                : secondTerm.Average.ToString("0.00"))
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="col-md-3">
+
+                                    <div class="border rounded p-3 h-100 text-center">
+
+                                        <div class="text-muted small mb-1">
+                                            Third Term
+                                        </div>
+
+                                        <div class="fs-5 fw-bold">
+                                            @(thirdTerm == null
+                                                ? "-"
+                                                : thirdTerm.Average.ToString("0.00"))
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="col-md-3">
+
+                                    <div class="border rounded p-3 h-100 text-center">
+
+                                        <div class="text-muted small mb-1">
+                                            Final Average
+                                        </div>
+
+                                        <div class="fs-5 fw-bold">
+                                            @subject.FinalAverage.ToString("0.00")
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <h5 class="mb-3">
+                                Assessments
+                            </h5>
+
+
+                            <div class="table-responsive">
+
+                                <table class="table table-bordered align-middle mb-0">
+
+                                    <thead class="table-light">
+
+                                        <tr>
+                                            <th>School Period</th>
+                                            <th>Assessment Type</th>
+                                            <th class="text-center">Grade</th>
+                                            <th>Description</th>
+                                        </tr>
+
+                                    </thead>
+
+                                    <tbody>
+
+                                        @foreach (var grade in subject.Grades)
+                                        {
+                                            <tr>
+
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => grade.Term)
+                                                </td>
+
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => grade.Type)
+                                                </td>
+
+                                                <td class="text-center fw-semibold">
+                                                    @grade.Value.ToString("0.##") / 20
+                                                </td>
+
+                                                <td>
+                                                    @(string.IsNullOrWhiteSpace(grade.Description)
+                                                        ? "-"
+                                                        : grade.Description)
+                                                </td>
+
+                                            </tr>
+                                        }
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

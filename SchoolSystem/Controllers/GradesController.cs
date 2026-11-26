@@ -6,35 +6,43 @@ using SchoolSystem.Data.Entities;
 using SchoolSystem.Data.Repositories;
 using SchoolSystem.Helpers;
 using SchoolSystem.Models;
+using SchoolSystem.Services;
 
 namespace SchoolSystem.Controllers
 {
-    [Authorize(Roles = "Employee")]
+    [Authorize(Roles = "Employee,Student")]
     public class GradesController : Controller
     {
         private readonly IGradeRepository _gradeRepository;
         private readonly IStudentRepository _studentRepository;
         private readonly IClassRepository _classRepository;
         private readonly IClassSubjectRepository _classSubjectRepository;
-
         private readonly ISchoolPeriodRepository _schoolPeriodRepository;
+        private readonly IGradeCalculationService _gradeCalculationService;
+        private readonly IUserHelper _userHelper;
+
 
         public GradesController(
             IGradeRepository gradeRepository,
             IStudentRepository studentRepository,
             IClassRepository classRepository,
             IClassSubjectRepository classSubjectRepository,
-            ISchoolPeriodRepository schoolPeriodRepository)
+            ISchoolPeriodRepository schoolPeriodRepository,
+            IGradeCalculationService gradeCalculationService,
+            IUserHelper userHelper)
         {
             _gradeRepository = gradeRepository;
             _studentRepository = studentRepository;
             _classRepository = classRepository;
             _classSubjectRepository = classSubjectRepository;
             _schoolPeriodRepository = schoolPeriodRepository;
+            _gradeCalculationService = gradeCalculationService;
+            _userHelper = userHelper;
         }
 
 
         // GET: Grades
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> Index()
         {
             var grades = await _gradeRepository
@@ -49,6 +57,7 @@ namespace SchoolSystem.Controllers
 
 
         // GET: Grades/Details/5
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> Details(int id)
         {
             var grade = await _gradeRepository.GetByIdWithDetailsAsync(id);
@@ -63,6 +72,7 @@ namespace SchoolSystem.Controllers
 
 
         // GET: Grades/Create
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> Create()
         {
             var model = new GradeEntryViewModel();
@@ -74,6 +84,7 @@ namespace SchoolSystem.Controllers
 
 
         // POST: Grades/Create
+        [Authorize(Roles = "Employee")]
         [HttpPost]
         public async Task<IActionResult> Create(GradeEntryViewModel model)
         {
@@ -83,7 +94,7 @@ namespace SchoolSystem.Controllers
 
             if (gradedStudents.Count == 0)
             {
-                ModelState.AddModelError(string.Empty, "Please enter at least one grade.");
+                ModelState.AddModelError(nameof(model.Students), "Please enter at least one grade.");
             }
 
 
@@ -173,6 +184,7 @@ namespace SchoolSystem.Controllers
 
 
         // GET: Grades/GetSchoolPeriodsByClass?classId=5
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> GetSchoolPeriodsByClass(int classId)
         {
             if (classId <= 0)
@@ -204,6 +216,7 @@ namespace SchoolSystem.Controllers
 
 
         // GET: Grades/GetSubjectsByClass?classId=5
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> GetSubjectsByClass(int classId)
         {
             if (classId <= 0)
@@ -227,6 +240,7 @@ namespace SchoolSystem.Controllers
 
 
         // GET: Grades/GetStudentsByClass?classId=5
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> GetStudentsByClass(int classId)
         {
             if (classId <= 0)
@@ -253,6 +267,7 @@ namespace SchoolSystem.Controllers
 
 
         // GET: Grades/Edit/5
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -310,6 +325,7 @@ namespace SchoolSystem.Controllers
 
 
         // POST: Grades/Edit/5
+        [Authorize(Roles = "Employee")]
         [HttpPost]
         public async Task<IActionResult> Edit(int id, GradeViewModel model)
         {
@@ -395,6 +411,7 @@ namespace SchoolSystem.Controllers
         }
 
         // GET: Grades/Delete/5
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> Delete(int id)
         {
             var grade = await _gradeRepository.GetByIdWithDetailsAsync(id);
@@ -417,6 +434,7 @@ namespace SchoolSystem.Controllers
 
 
         // POST: Grades/Delete/5
+        [Authorize(Roles = "Employee")]
         [HttpPost, ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
@@ -448,6 +466,177 @@ namespace SchoolSystem.Controllers
             TempData["MessageType"] = "success";
 
             return RedirectToAction(nameof(Index));
+        }
+
+        // GET: Grades/Results
+        [Authorize(Roles = "Employee")]
+        public async Task<IActionResult> Results()
+        {
+            var grades = await _gradeRepository
+                .GetAllWithDetails()
+                .ToListAsync();
+
+            var summaries = new List<GradeSummaryViewModel>();
+
+            var studentSubjects = grades
+                .GroupBy(g => new
+                {
+                    g.StudentId,
+                    g.ClassSubjectId,
+                    g.SchoolPeriod.AcademicYear
+                })
+                .ToList();
+
+            foreach (var studentSubject in studentSubjects)
+            {
+                var subjectGrades = studentSubject.ToList();
+                var firstGrade = subjectGrades.First();
+
+                var periodAverages = new List<GradePeriodAverageViewModel>();
+
+                var periods = subjectGrades
+                    .GroupBy(g => g.SchoolPeriod.Term)
+                    .OrderBy(g => g.Key);
+
+                foreach (var period in periods)
+                {
+                    var periodAverage = _gradeCalculationService.CalculatePeriodAverage(period);
+
+                    if (periodAverage.HasValue)
+                    {
+                        periodAverages.Add(new GradePeriodAverageViewModel
+                        {
+                            Term = period.Key,
+                            Average = periodAverage.Value
+                        });
+                    }
+                }
+
+                var finalAverage = _gradeCalculationService.CalculateFinalAverage(subjectGrades);
+
+                if (!finalAverage.HasValue)
+                {
+                    continue;
+                }
+
+                summaries.Add(new GradeSummaryViewModel
+                {
+                    StudentId = firstGrade.StudentId,
+                    StudentNumber = firstGrade.Student.Id,
+                    StudentName = firstGrade.Student.User.FullName,
+                    ClassName = firstGrade.ClassSubject.Class.Name,
+                    AcademicYear = firstGrade.SchoolPeriod.AcademicYear,
+                    SubjectName = firstGrade.ClassSubject.Subject.Name,
+                    PeriodAverages = periodAverages,
+                    FinalAverage = finalAverage.Value,
+                    IsApproved = finalAverage.Value >= 10
+                });
+            }
+
+            summaries = summaries
+                .OrderBy(s => s.StudentName)
+                .ThenBy(s => s.SubjectName)
+                .ToList();
+
+            return View(summaries);
+        }
+
+        // GET: Grades/MyGrades
+        [Authorize(Roles = "Student")]
+        public async Task<IActionResult> MyGrades()
+        {
+            var user = await _userHelper.GetUserByEmailAsync(User.Identity!.Name!);
+
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            var student = await _studentRepository.GetByUserIdAsync(user.Id);
+
+            if (student == null)
+            {
+                return NotFound();
+            }
+
+            var grades = await _gradeRepository
+                .GetAllWithDetails()
+                .Where(g => g.StudentId == student.Id)
+                .OrderBy(g => g.ClassSubject.Subject.Name)
+                .ThenBy(g => g.SchoolPeriod.Term)
+                .ToListAsync();
+
+            var model = new List<StudentSubjectGradesViewModel>();
+
+            var studentSubjects = grades
+                .GroupBy(g => new
+                {
+                    g.ClassSubjectId,
+                    g.SchoolPeriod.AcademicYear
+                })
+                .ToList();
+
+            foreach (var studentSubject in studentSubjects)
+            {
+                var subjectGrades = studentSubject.ToList();
+                var firstGrade = subjectGrades.First();
+
+                var periodAverages = new List<GradePeriodAverageViewModel>();
+
+                var periods = subjectGrades
+                    .GroupBy(g => g.SchoolPeriod.Term)
+                    .OrderBy(g => g.Key);
+
+                foreach (var period in periods)
+                {
+                    var periodAverage =
+                        _gradeCalculationService.CalculatePeriodAverage(period);
+
+                    if (periodAverage.HasValue)
+                    {
+                        periodAverages.Add(new GradePeriodAverageViewModel
+                        {
+                            Term = period.Key,
+                            Average = periodAverage.Value
+                        });
+                    }
+                }
+
+                var finalAverage = _gradeCalculationService.CalculateFinalAverage(subjectGrades);
+
+                if (!finalAverage.HasValue)
+                {
+                    continue;
+                }
+
+                model.Add(new StudentSubjectGradesViewModel
+                {
+                    ClassName = firstGrade.ClassSubject.Class.Name,
+                    AcademicYear = firstGrade.SchoolPeriod.AcademicYear,
+                    SubjectName = firstGrade.ClassSubject.Subject.Name,
+
+                    Grades = subjectGrades
+                        .OrderBy(g => g.SchoolPeriod.Term)
+                        .Select(g => new StudentGradeItemViewModel
+                        {
+                            Value = g.Value,
+                            Type = g.Type,
+                            Term = g.SchoolPeriod.Term,
+                            Description = g.Description
+                        })
+                        .ToList(),
+
+                    PeriodAverages = periodAverages,
+                    FinalAverage = finalAverage.Value,
+                    IsApproved = finalAverage.Value >= 10
+                });
+            }
+
+            model = model
+                .OrderBy(m => m.SubjectName)
+                .ToList();
+
+            return View(model);
         }
 
 

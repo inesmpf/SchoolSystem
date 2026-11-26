@@ -5,6 +5,7 @@ using SchoolSystem.Data;
 using SchoolSystem.Data.Entities;
 using SchoolSystem.Data.Repositories;
 using SchoolSystem.Helpers;
+using SchoolSystem.Services;
 
 namespace SchoolSystem
 {
@@ -52,6 +53,8 @@ namespace SchoolSystem
             builder.Services.AddScoped<IGradeRepository, GradeRepository>();
             builder.Services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
             builder.Services.AddScoped<ISchoolPeriodRepository, SchoolPeriodRepository>();
+
+            builder.Services.AddScoped<IGradeCalculationService, GradeCalculationService>();
 
             builder.Services.ConfigureApplicationCookie(options =>
             {

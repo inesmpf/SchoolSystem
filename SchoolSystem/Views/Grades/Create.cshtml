@@ -16,6 +16,7 @@
 <div class="container">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
+
         <div>
             <h2>Add Grades</h2>
 
@@ -28,6 +29,7 @@
            class="btn btn-outline-secondary">
             Back
         </a>
+
     </div>
 
 
@@ -169,15 +171,28 @@
                     <hr />
 
                     <div class="mb-3">
+
                         <h5>Student Grades</h5>
 
                         <p class="text-muted mb-0">
                             Enter a grade between 0 and 20 for each student
                         </p>
+
                     </div>
 
 
                     <div id="gradesGrid"></div>
+
+
+                    <span asp-validation-for="Students"
+                          class="text-danger d-block mt-2">
+                    </span>
+
+
+                    <div id="clientGradeError"
+                         class="text-danger d-none mt-2">
+                    </div>
+
 
                     <div id="studentsInputs"></div>
 
@@ -236,6 +251,11 @@
         const studentsInputs =
             document.getElementById("studentsInputs");
 
+        const clientGradeError =
+            document.getElementById("clientGradeError");
+
+        const decimalSeparator =
+            '@System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator';
 
         const initialSubjectId =
             '@Model.ClassSubjectId';
@@ -262,13 +282,15 @@
 
                 grid.getContent().addEventListener("click", function (event) {
 
-                    const cell = event.target.closest(".e-rowcell");
+                    const cell =
+                        event.target.closest(".e-rowcell");
 
                     if (!cell) {
                         return;
                     }
 
-                    const row = cell.closest("tr");
+                    const row =
+                        cell.closest("tr");
 
                     if (!row) {
                         return;
@@ -287,6 +309,7 @@
                             "value"
                         );
                     }
+
                 });
             },
 
@@ -318,20 +341,7 @@
                     width: 120,
                     textAlign: "Center",
                     headerTextAlign: "Center",
-                    editType: "numericedit",
-                    validationRules: {
-                        min: 0,
-                        max: 20
-                    },
-                    edit: {
-                        params: {
-                            min: 0,
-                            max: 20,
-                            decimals: 2,
-                            format: "N2",
-                            showSpinButton: false
-                        }
-                    }
+                    editType: "defaultedit"
                 }
 
             ]
@@ -359,6 +369,9 @@
             studentsSection.classList.add("d-none");
 
             saveGradesButton.disabled = true;
+
+            clientGradeError.classList.add("d-none");
+            clientGradeError.textContent = "";
 
             grid.dataSource = [];
             grid.refresh();
@@ -388,11 +401,13 @@
                     option.value = subject.id;
                     option.textContent = subject.name;
 
+
                     if (restoreValues &&
                         subject.id.toString() === initialSubjectId) {
 
                         option.selected = true;
                     }
+
 
                     subjectSelect.appendChild(option);
 
@@ -422,11 +437,13 @@
                     option.value = schoolPeriod.id;
                     option.textContent = schoolPeriod.name;
 
+
                     if (restoreValues &&
                         schoolPeriod.id.toString() === initialSchoolPeriodId) {
 
                         option.selected = true;
                     }
+
 
                     schoolPeriodSelect.appendChild(option);
 
@@ -497,7 +514,7 @@
         });
 
 
-        gradeForm.addEventListener("submit", function () {
+        gradeForm.addEventListener("submit", function (event) {
 
             grid.saveCell();
 
@@ -526,6 +543,74 @@
             });
 
 
+            clientGradeError.classList.add("d-none");
+            clientGradeError.textContent = "";
+
+
+            let hasInvalidGrade = false;
+
+
+            students.forEach(student => {
+
+                if (student.value === null ||
+                    student.value === undefined ||
+                    student.value.toString().trim() === "") {
+
+                    student.value = null;
+                    return;
+                }
+
+
+                const normalizedValue =
+                    student.value
+                        .toString()
+                        .trim()
+                        .replace(",", ".");
+
+
+                const numericValue =
+                    Number(normalizedValue);
+
+
+                if (Number.isNaN(numericValue) ||
+                    numericValue < 0 ||
+                    numericValue > 20) {
+
+                    hasInvalidGrade = true;
+                    return;
+                }
+
+
+                const decimalParts =
+                    normalizedValue.split(".");
+
+
+                if (decimalParts.length > 1 &&
+                    decimalParts[1].length > 2) {
+
+                    hasInvalidGrade = true;
+                    return;
+                }
+
+
+                student.value = numericValue;
+
+            });
+
+
+            if (hasInvalidGrade) {
+
+                event.preventDefault();
+
+                clientGradeError.textContent =
+                    "Grades must be between 0 and 20 and can have up to two decimal places.";
+
+                clientGradeError.classList.remove("d-none");
+
+                return;
+            }
+
+
             studentsInputs.innerHTML = "";
 
 
@@ -535,6 +620,7 @@
                     document.createElement("input");
 
                 studentIdInput.type = "hidden";
+
                 studentIdInput.name =
                     `Students[${index}].StudentId`;
 
@@ -546,11 +632,17 @@
                     document.createElement("input");
 
                 valueInput.type = "hidden";
+
                 valueInput.name =
                     `Students[${index}].Value`;
 
+
                 valueInput.value =
-                    student.value ?? "";
+                    student.value == null
+                        ? ""
+                        : student.value
+                            .toString()
+                            .replace(".", decimalSeparator);
 
 
                 studentsInputs.appendChild(studentIdInput);
