@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="SchoolSystem.Mobile.Pages.SubjectDetailsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Subject Details">
+
+    <VerticalStackLayout
+        Padding="25"
+        Spacing="18">
+
+        <Label
+            Text="Subject Details"
+            FontSize="28"
+            FontAttributes="Bold" />
+
+        <Label
+            Text="Name"
+            FontAttributes="Bold" />
+
+        <Label
+            x:Name="NameLabel"
+            FontSize="18" />
+
+        <Label
+            Text="Weekly Hours"
+            FontAttributes="Bold" />
+
+        <Label
+            x:Name="WeeklyHoursLabel" />
+
+        <Label
+            Text="Total Hours"
+            FontAttributes="Bold" />
+
+        <Label
+            x:Name="TotalHoursLabel" />
+
+        <Button
+            Text="Edit"
+            Clicked="OnEditClicked" />
+
+        <Button
+            Text="Delete"
+            Clicked="OnDeleteClicked" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

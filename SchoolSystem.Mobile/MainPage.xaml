@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="SchoolSystem.Mobile.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="SchoolSystem">
+
+    <VerticalStackLayout
+        Padding="30"
+        Spacing="20"
+        VerticalOptions="Center">
+
+        <Image
+            Source="dotnet_bot.png"
+            HeightRequest="140"
+            Aspect="AspectFit" />
+
+        <Label
+            Text="SchoolSystem"
+            FontSize="32"
+            FontAttributes="Bold"
+            HorizontalOptions="Center" />
+
+        <Label
+            Text="Mobile academic management"
+            FontSize="16"
+            TextColor="Gray"
+            HorizontalOptions="Center" />
+
+        <Button
+            Text="Manage Subjects"
+            Clicked="OnSubjectsClicked" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

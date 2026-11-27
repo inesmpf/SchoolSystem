@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="SchoolSystem.Mobile.Pages.CreateSubjectPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Create Subject">
+
+    <ContentPage.Resources>
+
+        <Style
+            x:Key="FieldLabelStyle"
+            TargetType="Label">
+
+            <Setter
+                Property="FontAttributes"
+                Value="Bold" />
+
+            <Setter
+                Property="FontSize"
+                Value="14" />
+
+        </Style>
+
+    </ContentPage.Resources>
+
+    <VerticalStackLayout
+        Padding="25"
+        Spacing="12">
+
+        <Label
+            Text="Create Subject"
+            FontSize="28"
+            FontAttributes="Bold" />
+
+        <Label
+            Text="Name"
+            Style="{StaticResource FieldLabelStyle}" />
+
+        <Entry
+            x:Name="NameEntry"
+            Placeholder="Subject name" />
+
+        <Label
+            Text="Weekly Hours"
+            Style="{StaticResource FieldLabelStyle}" />
+
+        <Entry
+            x:Name="WeeklyHoursEntry"
+            Placeholder="Weekly hours"
+            Keyboard="Numeric" />
+
+        <Label
+            Text="Total Hours"
+            Style="{StaticResource FieldLabelStyle}" />
+
+        <Entry
+            x:Name="TotalHoursEntry"
+            Placeholder="Total hours"
+            Keyboard="Numeric" />
+
+        <Label
+            x:Name="ValidationLabel"
+            TextColor="Red"
+            IsVisible="False" />
+
+        <Button
+            Text="Create"
+            Clicked="OnCreateClicked" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

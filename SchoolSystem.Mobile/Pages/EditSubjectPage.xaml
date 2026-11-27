@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="SchoolSystem.Mobile.Pages.EditSubjectPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Edit Subject">
+
+    <VerticalStackLayout
+        Padding="25"
+        Spacing="12">
+
+        <Label
+            Text="Edit Subject"
+            FontSize="28"
+            FontAttributes="Bold" />
+
+        <Label
+            Text="Name"
+            FontAttributes="Bold" />
+
+        <Entry
+            x:Name="NameEntry" />
+
+        <Label
+            Text="Weekly Hours"
+            FontAttributes="Bold" />
+
+        <Entry
+            x:Name="WeeklyHoursEntry"
+            Keyboard="Numeric" />
+
+        <Label
+            Text="Total Hours"
+            FontAttributes="Bold" />
+
+        <Entry
+            x:Name="TotalHoursEntry"
+            Keyboard="Numeric" />
+
+        <Label
+            x:Name="ValidationLabel"
+            TextColor="Red"
+            IsVisible="False" />
+
+        <Button
+            Text="Save Changes"
+            Clicked="OnSaveClicked" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

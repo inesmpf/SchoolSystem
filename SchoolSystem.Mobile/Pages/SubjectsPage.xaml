@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="SchoolSystem.Mobile.Pages.SubjectsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:SchoolSystem.Mobile.Models"
+    Title="Subjects">
+
+    <ContentPage.ToolbarItems>
+
+        <ToolbarItem
+            Text="Add"
+            Clicked="OnAddClicked" />
+
+    </ContentPage.ToolbarItems>
+
+    <Grid
+        Padding="20"
+        RowDefinitions="Auto,*"
+        RowSpacing="15">
+
+        <Label
+            Grid.Row="0"
+            Text="Subjects"
+            FontSize="28"
+            FontAttributes="Bold" />
+
+        <RefreshView
+            x:Name="SubjectsRefreshView"
+            Grid.Row="1"
+            Refreshing="OnRefreshing">
+
+            <CollectionView
+                x:Name="SubjectsCollectionView"
+                SelectionMode="Single"
+                SelectionChanged="OnSelectionChanged">
+
+                <CollectionView.EmptyView>
+
+                    <Label
+                        Text="No subjects found."
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        TextColor="Gray" />
+
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+
+                    <DataTemplate x:DataType="models:Subject">
+
+                        <Border
+                            Padding="15"
+                            Margin="0,0,0,10"
+                            Stroke="#D1D5DB"
+                            StrokeThickness="1">
+
+                            <Grid
+                                RowDefinitions="Auto,Auto"
+                                ColumnDefinitions="*,Auto">
+
+                                <Label
+                                    Grid.Row="0"
+                                    Grid.ColumnSpan="2"
+                                    Text="{Binding Name}"
+                                    FontSize="17"
+                                    FontAttributes="Bold" />
+
+                                <Label
+                                    Grid.Row="1"
+                                    Text="{Binding WeeklyHours,
+                                        StringFormat='Weekly: {0}h'}"
+                                    TextColor="Gray" />
+
+                                <Label
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Text="{Binding TotalHours,
+                                        StringFormat='Total: {0}h'}"
+                                    TextColor="Gray" />
+
+                            </Grid>
+
+                        </Border>
+
+                    </DataTemplate>
+
+                </CollectionView.ItemTemplate>
+
+            </CollectionView>
+
+        </RefreshView>
+
+    </Grid>
+
+</ContentPage>
