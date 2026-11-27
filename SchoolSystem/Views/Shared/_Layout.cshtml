@@ -212,19 +212,17 @@
                     </a>
 
 
-                    <span class="sidebar-link sidebar-link-disabled">
+                    <a class="sidebar-link @(currentController == "Alerts" ? "active" : "")"
+                       asp-controller="Alerts"
+                       asp-action="Index">
 
-                        <i class="bi bi-bell-fill"></i>
+                        <i class="bi bi-exclamation-triangle-fill"></i>
 
                         <span>
                             Alerts
                         </span>
 
-                        <span class="sidebar-badge">
-                            Soon
-                        </span>
-
-                    </span>
+                    </a>
                 }
 
 
@@ -296,6 +294,18 @@
 
                         <span>
                             Absences
+                        </span>
+
+                    </a>
+
+                    <a class="sidebar-link @(currentController == "Alerts" ? "active" : "")"
+                       asp-controller="Alerts"
+                       asp-action="Index">
+
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+
+                        <span>
+                            Alerts
                         </span>
 
                     </a>

@@ -28,6 +28,8 @@ namespace SchoolSystem.Data
 
         public DbSet<SchoolSetting> SchoolSettings { get; set; }
 
+        public DbSet<Alert> Alerts { get; set; }
+
 
         public DataContext(DbContextOptions<DataContext> options) : base(options)
         {
@@ -169,6 +171,19 @@ namespace SchoolSystem.Data
             {
                 entity.Property(s => s.MaximumAbsencePercentage)
                     .HasPrecision(5, 2);
+            });
+
+            modelBuilder.Entity<Alert>(entity =>
+            {
+                entity.Property(a => a.IsResolved)
+                    .HasDefaultValue(false);
+
+                entity.HasIndex(a => new { a.IsResolved, a.CreatedAt });
+
+                entity.HasOne(a => a.CreatedByUser)
+                    .WithMany()
+                    .HasForeignKey(a => a.CreatedByUserId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
         }
     }

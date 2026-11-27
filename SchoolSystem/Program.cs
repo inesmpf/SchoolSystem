@@ -55,6 +55,7 @@ namespace SchoolSystem
             builder.Services.AddScoped<ISchoolPeriodRepository, SchoolPeriodRepository>();
             builder.Services.AddScoped<IAbsenceRepository, AbsenceRepository>();
             builder.Services.AddScoped<ISchoolSettingRepository, SchoolSettingRepository>();
+            builder.Services.AddScoped<IAlertRepository, AlertRepository>();
 
             builder.Services.AddScoped<IGradeCalculationService, GradeCalculationService>();
             builder.Services.AddScoped<IAbsenceCalculationService, AbsenceCalculationService>();
