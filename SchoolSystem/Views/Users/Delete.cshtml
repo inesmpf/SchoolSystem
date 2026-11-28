@@ -8,7 +8,6 @@
         : "student";
 }
 
-
 <div class="page-header">
 
     <div>
@@ -17,7 +16,6 @@
     </div>
 
 </div>
-
 
 <div class="form-page">
 
@@ -39,39 +37,42 @@
 
         </div>
 
-
         <div class="form-card-body">
 
             <div class="details-grid">
 
                 <div class="details-field">
+
                     <label>First Name</label>
 
                     <input class="form-control form-control-readonly"
                            value="@Model.User.FirstName"
                            readonly />
+
                 </div>
 
-
                 <div class="details-field">
+
                     <label>Last Name</label>
 
                     <input class="form-control form-control-readonly"
                            value="@Model.User.LastName"
                            readonly />
+
                 </div>
 
-
                 <div class="details-field">
+
                     <label>Email</label>
 
                     <input class="form-control form-control-readonly"
                            value="@Model.User.Email"
                            readonly />
+
                 </div>
 
-
                 <div class="details-field">
+
                     <label>Phone Number</label>
 
                     <input class="form-control form-control-readonly"
@@ -79,10 +80,11 @@
                                ? "—"
                                : Model.User.PhoneNumber)"
                            readonly />
+
                 </div>
 
-
                 <div class="details-field">
+
                     <label>Role</label>
 
                     <div class="pt-2">
@@ -97,28 +99,29 @@
 
             </div>
 
-
-            <form asp-action="Delete" method="post">
+            <form asp-action="Delete"
+                  method="post">
 
                 <input type="hidden"
                        asp-for="User.Id" />
 
-
-                <div class="form-actions">
-
-                    <button type="submit"
-                            class="btn btn-danger">
-
-                        <i class="bi bi-trash-fill"></i>
-                        Delete User
-                    </button>
+                <div class="form-actions form-actions-split">
 
                     <a asp-action="Index"
                        class="form-back-link">
 
                         <i class="bi bi-arrow-left"></i>
                         Back to List
+
                     </a>
+
+                    <button type="submit"
+                            class="btn btn-danger">
+
+                        <i class="bi bi-trash-fill me-1"></i>
+                        Delete User
+
+                    </button>
 
                 </div>
 

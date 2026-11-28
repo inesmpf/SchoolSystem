@@ -2,6 +2,25 @@
 
 @{
     ViewData["Title"] = "Users";
+
+    var gridData = Model.Select(item => new
+    {
+        Id = item.User.Id,
+        FullName = item.User.FullName,
+        Initial = string.IsNullOrWhiteSpace(item.User.FirstName)
+            ? "?"
+            : item.User.FirstName.Substring(0, 1).ToUpper(),
+        Email = item.User.Email,
+        Phone = string.IsNullOrWhiteSpace(item.User.PhoneNumber)
+            ? "—"
+            : item.User.PhoneNumber,
+        Role = item.Role,
+        RoleClass = item.Role == "Employee"
+            ? "employee"
+            : item.Role == "Student"
+                ? "student"
+                : ""
+    }).ToList();
 }
 
 <div class="page-header">
@@ -10,9 +29,12 @@
         <p>Manage employees and students registered in the system.</p>
     </div>
 
-    <a asp-action="Create" class="btn btn-primary page-header-button">
+    <a asp-action="Create"
+       class="btn btn-primary page-header-button">
+
         <i class="bi bi-person-plus-fill"></i>
         Create User
+
     </a>
 </div>
 
@@ -20,119 +42,120 @@
 <div class="content-card">
 
     <div class="content-card-header">
+
         <div>
             <h2>User Management</h2>
-            <p>View and manage all registered users.</p>
+            <p>View, search and manage all registered users.</p>
         </div>
 
         <span class="content-card-count">
-            @Model.Count() users
+            @gridData.Count users
         </span>
-    </div>
-
-
-    <div class="table-responsive">
-
-        <table class="table users-table">
-
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Role</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                @foreach (var item in Model)
-                {
-                    <tr>
-
-                        <td>
-                            <div class="user-table-name">
-
-                                <div class="user-table-avatar">
-                                    @item.User.FirstName.Substring(0, 1).ToUpper()
-                                </div>
-
-                                <span>
-                                    @item.User.FullName
-                                </span>
-
-                            </div>
-                        </td>
-
-                        <td>
-                            @item.User.Email
-                        </td>
-
-                        <td>
-                            @(string.IsNullOrEmpty(item.User.PhoneNumber)
-                                ? "—"
-                                : item.User.PhoneNumber)
-                        </td>
-
-                        <td>
-                            @if (item.Role == "Employee")
-                            {
-                                <span class="role-badge employee">
-                                    Employee
-                                </span>
-                            }
-                            else if (item.Role == "Student")
-                            {
-                                <span class="role-badge student">
-                                    Student
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="role-badge">
-                                    @item.Role
-                                </span>
-                            }
-                        </td>
-
-                        <td>
-                            <div class="table-actions">
-
-                                <a asp-action="Edit"
-                                   asp-route-id="@item.User.Id"
-                                   class="table-action-button edit"
-                                   title="Edit">
-
-                                    <i class="bi bi-pencil-fill"></i>
-                                </a>
-
-                                <a asp-action="Details"
-                                   asp-route-id="@item.User.Id"
-                                   class="table-action-button details"
-                                   title="Details">
-
-                                    <i class="bi bi-eye-fill"></i>
-                                </a>
-
-                                <a asp-action="Delete"
-                                   asp-route-id="@item.User.Id"
-                                   class="table-action-button delete"
-                                   title="Delete">
-
-                                    <i class="bi bi-trash-fill"></i>
-                                </a>
-
-                            </div>
-                        </td>
-
-                    </tr>
-                }
-
-            </tbody>
-
-        </table>
 
     </div>
+
+
+    <ejs-grid id="UsersGrid"
+              dataSource="@gridData"
+              allowPaging="true"
+              allowSorting="true"
+              toolbar="@(new List<string>() { "Search" })">
+
+        <e-grid-pagesettings pageSize="10">
+        </e-grid-pagesettings>
+
+        <e-grid-columns>
+
+            <e-grid-column field="FullName"
+                           headerText="Name"
+                           width="220"
+                           template="#userNameTemplate">
+            </e-grid-column>
+
+            <e-grid-column field="Email"
+                           headerText="Email"
+                           width="250">
+            </e-grid-column>
+
+            <e-grid-column field="Phone"
+                           headerText="Phone"
+                           width="150">
+            </e-grid-column>
+
+            <e-grid-column field="Role"
+                           headerText="Role"
+                           width="130"
+                           template="#userRoleTemplate">
+            </e-grid-column>
+
+            <e-grid-column headerText="Actions"
+                           width="140"
+                           textAlign="Right"
+                           allowSorting="false"
+                           template="#userActionsTemplate">
+            </e-grid-column>
+
+        </e-grid-columns>
+
+    </ejs-grid>
 
 </div>
+
+
+<script id="userNameTemplate" type="text/x-template">
+
+    <div class="user-table-name">
+
+        <div class="user-table-avatar">
+            ${Initial}
+        </div>
+
+        <span>
+            ${FullName}
+        </span>
+
+    </div>
+
+</script>
+
+
+<script id="userRoleTemplate" type="text/x-template">
+
+    <span class="role-badge ${RoleClass}">
+        ${Role}
+    </span>
+
+</script>
+
+
+<script id="userActionsTemplate" type="text/x-template">
+
+    <div class="table-actions">
+
+        <a href="@Url.Action("Edit", "Users")/${Id}"
+           class="table-action-button edit"
+           title="Edit">
+
+            <i class="bi bi-pencil-fill"></i>
+
+        </a>
+
+        <a href="@Url.Action("Details", "Users")/${Id}"
+           class="table-action-button details"
+           title="Details">
+
+            <i class="bi bi-eye-fill"></i>
+
+        </a>
+
+        <a href="@Url.Action("Delete", "Users")/${Id}"
+           class="table-action-button delete"
+           title="Delete">
+
+            <i class="bi bi-trash-fill"></i>
+
+        </a>
+
+    </div>
+
+</script>

@@ -2822,6 +2822,10 @@ body {
     margin-top: 16px;
 }
 
+.academic-details-actions-split {
+    justify-content: space-between;
+}
+
 
 .academic-back-link {
     display: inline-flex;
@@ -5794,4 +5798,10 @@ body {
 
 .not-found-code {
     color: var(--accent);
+}
+
+
+.form-actions-split {
+    width: 100%;
+    justify-content: space-between;
 }

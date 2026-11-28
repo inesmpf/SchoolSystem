@@ -1,13 +1,52 @@
 ﻿@using SchoolSystem.Data.Entities
-@using SchoolSystem.Helpers
 @model IEnumerable<SchoolSystem.Models.GradeSummaryViewModel>
 
 @{
     ViewData["Title"] = "Grade Results";
 
-    var resultCount = Model.Count();
-}
+    var gridData = Model.Select(item =>
+    {
+        var firstTerm = item.PeriodAverages
+            .FirstOrDefault(p => p.Term == SchoolTerm.FirstTerm);
 
+        var secondTerm = item.PeriodAverages
+            .FirstOrDefault(p => p.Term == SchoolTerm.SecondTerm);
+
+        var thirdTerm = item.PeriodAverages
+            .FirstOrDefault(p => p.Term == SchoolTerm.ThirdTerm);
+
+        return new
+        {
+            StudentNumber = item.StudentNumber.ToString(),
+            StudentName = item.StudentName,
+            ClassName = item.ClassName,
+            AcademicYear = item.AcademicYear,
+            SubjectName = item.SubjectName,
+
+            FirstTerm = firstTerm == null
+                ? "—"
+                : firstTerm.Average.ToString("0.00"),
+
+            SecondTerm = secondTerm == null
+                ? "—"
+                : secondTerm.Average.ToString("0.00"),
+
+            ThirdTerm = thirdTerm == null
+                ? "—"
+                : thirdTerm.Average.ToString("0.00"),
+
+            FinalAverage = item.FinalAverage.ToString("0.00"),
+
+            Status = item.IsApproved
+                ? "Approved"
+                : "Failed",
+
+            IsApproved = item.IsApproved
+        };
+    }).ToList();
+
+    var resultCount = gridData.Count;
+}
 
 <div class="academic-page">
 
@@ -28,7 +67,7 @@
     </div>
 
 
-    @if (!Model.Any())
+    @if (!gridData.Any())
     {
         <div class="academic-card">
 
@@ -69,103 +108,77 @@
             </div>
 
 
-            <div class="table-responsive">
+            <ejs-grid id="GradeResultsGrid"
+                      dataSource="@gridData"
+                      allowPaging="true"
+                      allowSorting="true"
+                      toolbar="@(new List<string>() { "Search" })">
 
-                <table class="table academic-table grade-results-table">
+                <e-grid-pagesettings pageSize="10">
+                </e-grid-pagesettings>
 
-                    <thead>
-                        <tr>
-                            <th>Student Number</th>
-                            <th>Student</th>
-                            <th>Class</th>
-                            <th>Academic Year</th>
-                            <th>Subject</th>
-                            <th class="text-center">First Term</th>
-                            <th class="text-center">Second Term</th>
-                            <th class="text-center">Third Term</th>
-                            <th class="text-center">Final Average</th>
-                            <th class="text-center">Status</th>
-                        </tr>
-                    </thead>
+                <e-grid-columns>
 
+                    <e-grid-column field="StudentNumber"
+                                   headerText="Student Number"
+                                   width="145">
+                    </e-grid-column>
 
-                    <tbody>
+                    <e-grid-column field="StudentName"
+                                   headerText="Student"
+                                   width="190">
+                    </e-grid-column>
 
-                        @foreach (var item in Model)
-                        {
-                            var firstTerm = item.PeriodAverages
-                                .FirstOrDefault(p => p.Term == SchoolTerm.FirstTerm);
+                    <e-grid-column field="ClassName"
+                                   headerText="Class"
+                                   width="110">
+                    </e-grid-column>
 
-                            var secondTerm = item.PeriodAverages
-                                .FirstOrDefault(p => p.Term == SchoolTerm.SecondTerm);
+                    <e-grid-column field="AcademicYear"
+                                   headerText="Academic Year"
+                                   width="145">
+                    </e-grid-column>
 
-                            var thirdTerm = item.PeriodAverages
-                                .FirstOrDefault(p => p.Term == SchoolTerm.ThirdTerm);
+                    <e-grid-column field="SubjectName"
+                                   headerText="Subject"
+                                   width="160">
+                    </e-grid-column>
 
-                            <tr>
+                    <e-grid-column field="FirstTerm"
+                                   headerText="First Term"
+                                   width="120"
+                                   textAlign="Center">
+                    </e-grid-column>
 
-                                <td>
-                                    <span class="student-number">
-                                        @item.StudentNumber
-                                    </span>
-                                </td>
+                    <e-grid-column field="SecondTerm"
+                                   headerText="Second Term"
+                                   width="125"
+                                   textAlign="Center">
+                    </e-grid-column>
 
-                                <td class="fw-semibold">
-                                    @item.StudentName
-                                </td>
+                    <e-grid-column field="ThirdTerm"
+                                   headerText="Third Term"
+                                   width="120"
+                                   textAlign="Center">
+                    </e-grid-column>
 
-                                <td>
-                                    @item.ClassName
-                                </td>
+                    <e-grid-column field="FinalAverage"
+                                   headerText="Final Average"
+                                   width="130"
+                                   textAlign="Center"
+                                   template="#finalAverageTemplate">
+                    </e-grid-column>
 
-                                <td>
-                                    @item.AcademicYear
-                                </td>
+                    <e-grid-column field="Status"
+                                   headerText="Status"
+                                   width="120"
+                                   textAlign="Center"
+                                   template="#resultStatusTemplate">
+                    </e-grid-column>
 
-                                <td>
-                                    @item.SubjectName
-                                </td>
+                </e-grid-columns>
 
-                                <td class="text-center">
-                                    @(firstTerm == null
-                                        ? "—"
-                                        : firstTerm.Average.ToString("0.00"))
-                                </td>
-
-                                <td class="text-center">
-                                    @(secondTerm == null
-                                        ? "—"
-                                        : secondTerm.Average.ToString("0.00"))
-                                </td>
-
-                                <td class="text-center">
-                                    @(thirdTerm == null
-                                        ? "—"
-                                        : thirdTerm.Average.ToString("0.00"))
-                                </td>
-
-                                <td class="text-center">
-                                    <span class="grade-final-average">
-                                        @item.FinalAverage.ToString("0.00")
-                                    </span>
-                                </td>
-
-                                <td class="text-center">
-
-                                    <span class="grade-result-status @(item.IsApproved ? "approved" : "failed")">
-                                        @(item.IsApproved ? "Approved" : "Failed")
-                                    </span>
-
-                                </td>
-
-                            </tr>
-                        }
-
-                    </tbody>
-
-                </table>
-
-            </div>
+            </ejs-grid>
 
         </div>
     }
@@ -184,3 +197,30 @@
     </div>
 
 </div>
+
+<script id="finalAverageTemplate" type="text/x-template">
+
+    <span class="grade-final-average">
+        ${FinalAverage}
+    </span>
+
+</script>
+
+
+<script id="resultStatusTemplate" type="text/x-template">
+
+    ${if(IsApproved)}
+
+        <span class="grade-result-status approved">
+            Approved
+        </span>
+
+    ${else}
+
+        <span class="grade-result-status failed">
+            Failed
+        </span>
+
+    ${/if}
+
+</script>

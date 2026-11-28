@@ -2,14 +2,37 @@
     ViewData["Title"] = "User Not Found";
 }
 
-<h1>User Not Found</h1>
+<div class="access-denied-page">
 
-<p>
-    The requested user was not found.
-</p>
+    <div class="access-denied-card">
 
-<a asp-controller="Users"
-   asp-action="Index"
-   class="btn btn-primary">
-    Back to Users
-</a>
+        <div class="not-found-icon">
+            <i class="bi bi-person-x"></i>
+        </div>
+
+        <span class="not-found-code">
+            404
+        </span>
+
+        <h1>User Not Found</h1>
+
+        <p>
+            The requested user could not be found or may no longer exist.
+        </p>
+
+        <div class="access-denied-actions">
+
+            <a asp-controller="Users"
+               asp-action="Index"
+               class="btn btn-primary">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Users
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

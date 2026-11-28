@@ -2,7 +2,14 @@
 
 @{
     ViewData["Title"] = "Courses";
-    var courseCount = Model.Count();
+
+    var gridData = Model.Select(item => new
+    {
+        Id = item.Id,
+        Name = item.Name
+    }).ToList();
+
+    var courseCount = gridData.Count;
 }
 
 <div class="academic-page">
@@ -51,103 +58,35 @@
         </div>
 
 
-        @if (Model.Any())
+        @if (gridData.Any())
         {
-            <div class="table-responsive">
+            <ejs-grid id="CoursesGrid"
+                      dataSource="@gridData"
+                      allowPaging="true"
+                      allowSorting="true"
+                      toolbar="@(new List<string>() { "Search" })">
 
-                <table class="table academic-table">
+                <e-grid-pagesettings pageSize="10">
+                </e-grid-pagesettings>
 
-                    <thead>
-                        <tr>
-                            <th>Course</th>
+                <e-grid-columns>
 
-                            <th class="text-end">
-                                Actions
-                            </th>
-                        </tr>
-                    </thead>
+                    <e-grid-column field="Name"
+                                   headerText="Course"
+                                   width="300"
+                                   template="#courseNameTemplate">
+                    </e-grid-column>
 
-                    <tbody>
+                    <e-grid-column headerText="Actions"
+                                   width="280"
+                                   textAlign="Right"
+                                   allowSorting="false"
+                                   template="#courseActionsTemplate">
+                    </e-grid-column>
 
-                        @foreach (var item in Model)
-                        {
-                            <tr>
+                </e-grid-columns>
 
-                                <td>
-                                    <div class="academic-item-name">
-
-                                        <div class="academic-item-icon">
-                                            <i class="bi bi-mortarboard"></i>
-                                        </div>
-
-                                        <span>
-                                            @item.Name
-                                        </span>
-
-                                    </div>
-                                </td>
-
-                                <td>
-
-                                    <div class="academic-actions">
-
-                                        <a asp-action="Details"
-                                           asp-route-id="@item.Id"
-                                           class="academic-action academic-action-details">
-
-                                            <i class="bi bi-eye"></i>
-                                            Details
-
-                                        </a>
-
-
-                                        @if (User.IsInRole("Admin"))
-                                        {
-                                            <a asp-action="Edit"
-                                               asp-route-id="@item.Id"
-                                               class="academic-action academic-action-edit">
-
-                                                <i class="bi bi-pencil"></i>
-                                                Edit
-
-                                            </a>
-
-                                            <a asp-action="Delete"
-                                               asp-route-id="@item.Id"
-                                               class="academic-action academic-action-delete">
-
-                                                <i class="bi bi-trash"></i>
-                                                Delete
-
-                                            </a>
-                                        }
-
-
-                                        @if (User.IsInRole("Employee"))
-                                        {
-                                            <a asp-controller="CourseSubjects"
-                                               asp-action="ManageSubjects"
-                                               asp-route-id="@item.Id"
-                                               class="academic-action academic-action-manage">
-
-                                                <i class="bi bi-journal-check"></i>
-                                                Manage Subjects
-
-                                            </a>
-                                        }
-
-                                    </div>
-
-                                </td>
-
-                            </tr>
-                        }
-
-                    </tbody>
-
-                </table>
-
-            </div>
+            </ejs-grid>
         }
         else
         {
@@ -180,3 +119,67 @@
     </div>
 
 </div>
+
+
+<script id="courseNameTemplate" type="text/x-template">
+
+    <div class="academic-item-name">
+
+        <div class="academic-item-icon">
+            <i class="bi bi-mortarboard"></i>
+        </div>
+
+        <span>
+            ${Name}
+        </span>
+
+    </div>
+
+</script>
+
+
+<script id="courseActionsTemplate" type="text/x-template">
+
+    <div class="academic-actions">
+
+        <a href="@Url.Action("Details", "Courses")/${Id}"
+           class="academic-action academic-action-details">
+
+            <i class="bi bi-eye"></i>
+            Details
+
+        </a>
+
+        @if (User.IsInRole("Admin"))
+        {
+                <a href="@Url.Action("Edit", "Courses")/${Id}"
+           class="academic-action academic-action-edit">
+
+                        <i class="bi bi-pencil"></i>
+                        Edit
+
+                </a>
+
+                <a href="@Url.Action("Delete", "Courses")/${Id}"
+           class="academic-action academic-action-delete">
+
+                        <i class="bi bi-trash"></i>
+                        Delete
+
+                </a>
+        }
+
+        @if (User.IsInRole("Employee"))
+        {
+                <a href="@Url.Action("ManageSubjects", "CourseSubjects")/${Id}"
+           class="academic-action academic-action-manage">
+
+                        <i class="bi bi-journal-check"></i>
+                        Manage Subjects
+
+                </a>
+        }
+
+    </div>
+
+</script>

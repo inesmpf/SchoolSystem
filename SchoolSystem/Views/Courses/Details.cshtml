@@ -20,18 +20,6 @@
             </p>
         </div>
 
-        @if (User.IsInRole("Admin"))
-        {
-            <a asp-action="Edit"
-               asp-route-id="@Model.Id"
-               class="btn btn-primary academic-page-primary-action">
-
-                <i class="bi bi-pencil"></i>
-                Edit Course
-
-            </a>
-        }
-
     </div>
 
 
@@ -70,7 +58,7 @@
     </div>
 
 
-    <div class="academic-details-actions">
+    <div class="academic-details-actions academic-details-actions-split">
 
         <a asp-action="Index"
            class="academic-back-link">
@@ -79,6 +67,18 @@
             Back to Courses
 
         </a>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-primary">
+
+                <i class="bi bi-pencil me-1"></i>
+                Edit Course
+
+            </a>
+        }
 
     </div>
 

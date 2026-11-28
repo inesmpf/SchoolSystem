@@ -2,7 +2,16 @@
 
 @{
     ViewData["Title"] = "Subjects";
-    var subjectCount = Model.Count();
+
+    var gridData = Model.Select(item => new
+    {
+        Id = item.Id,
+        Name = item.Name,
+        WeeklyHours = item.WeeklyHours,
+        TotalHours = item.TotalHours
+    }).ToList();
+
+    var subjectCount = gridData.Count;
 }
 
 <div class="academic-page">
@@ -41,7 +50,10 @@
 
             <div>
                 <h2>Available subjects</h2>
-                <p>Subjects currently included in the school's academic offer.</p>
+
+                <p>
+                    Subjects currently included in the school's academic offer.
+                </p>
             </div>
 
             <span class="academic-count">
@@ -51,104 +63,47 @@
         </div>
 
 
-        @if (Model.Any())
+        @if (gridData.Any())
         {
-            <div class="table-responsive">
+            <ejs-grid id="SubjectsGrid"
+                      dataSource="@gridData"
+                      allowPaging="true"
+                      allowSorting="true"
+                      toolbar="@(new List<string>() { "Search" })">
 
-                <table class="table academic-table">
+                <e-grid-pagesettings pageSize="10">
+                </e-grid-pagesettings>
 
-                    <thead>
-                        <tr>
-                            <th>Subject</th>
+                <e-grid-columns>
 
-                            <th>
-                                Weekly Hours
-                            </th>
+                    <e-grid-column field="Name"
+                                   headerText="Subject"
+                                   width="260"
+                                   template="#subjectNameTemplate">
+                    </e-grid-column>
 
-                            <th>
-                                Total Hours
-                            </th>
+                    <e-grid-column field="WeeklyHours"
+                                   headerText="Weekly Hours"
+                                   width="150"
+                                   template="#weeklyHoursTemplate">
+                    </e-grid-column>
 
-                            <th class="text-end">
-                                Actions
-                            </th>
-                        </tr>
-                    </thead>
+                    <e-grid-column field="TotalHours"
+                                   headerText="Total Hours"
+                                   width="150"
+                                   template="#totalHoursTemplate">
+                    </e-grid-column>
 
-                    <tbody>
+                    <e-grid-column headerText="Actions"
+                                   width="220"
+                                   textAlign="Right"
+                                   allowSorting="false"
+                                   template="#subjectActionsTemplate">
+                    </e-grid-column>
 
-                        @foreach (var item in Model)
-                        {
-                            <tr>
+                </e-grid-columns>
 
-                                <td>
-                                    <div class="academic-item-name">
-
-                                        <div class="academic-item-icon">
-                                            <i class="bi bi-journal-bookmark"></i>
-                                        </div>
-
-                                        <span>
-                                            @item.Name
-                                        </span>
-
-                                    </div>
-                                </td>
-
-                                <td>
-                                    @item.WeeklyHours h
-                                </td>
-                                <td>
-                                    @item.TotalHours h
-                                </td>
-
-                                <td>
-
-                                    <div class="academic-actions">
-
-                                        <a asp-action="Details"
-                                           asp-route-id="@item.Id"
-                                           class="academic-action academic-action-details">
-
-                                            <i class="bi bi-eye"></i>
-                                            Details
-
-                                        </a>
-
-
-                                        @if (User.IsInRole("Admin"))
-                                        {
-                                            <a asp-action="Edit"
-                                               asp-route-id="@item.Id"
-                                               class="academic-action academic-action-edit">
-
-                                                <i class="bi bi-pencil"></i>
-                                                Edit
-
-                                            </a>
-
-                                            <a asp-action="Delete"
-                                               asp-route-id="@item.Id"
-                                               class="academic-action academic-action-delete">
-
-                                                <i class="bi bi-trash"></i>
-                                                Delete
-
-                                            </a>
-                                        }
-
-                                    </div>
-
-                                </td>
-
-                            </tr>
-                        }
-
-                    </tbody>
-
-                </table>
-
-            </div>
+            </ejs-grid>
         }
         else
         {
@@ -181,3 +136,74 @@
     </div>
 
 </div>
+
+
+<script id="subjectNameTemplate" type="text/x-template">
+
+    <div class="academic-item-name">
+
+        <div class="academic-item-icon">
+            <i class="bi bi-journal-bookmark"></i>
+        </div>
+
+        <span>
+            ${Name}
+        </span>
+
+    </div>
+
+</script>
+
+
+<script id="weeklyHoursTemplate" type="text/x-template">
+
+    <span>
+        ${WeeklyHours} h
+    </span>
+
+</script>
+
+
+<script id="totalHoursTemplate" type="text/x-template">
+
+    <span>
+        ${TotalHours} h
+    </span>
+
+</script>
+
+
+<script id="subjectActionsTemplate" type="text/x-template">
+
+    <div class="academic-actions">
+
+        <a href="@Url.Action("Details", "Subjects")/${Id}"
+           class="academic-action academic-action-details">
+
+            <i class="bi bi-eye"></i>
+            Details
+
+        </a>
+
+        @if (User.IsInRole("Admin"))
+        {
+                <a href="@Url.Action("Edit", "Subjects")/${Id}"
+           class="academic-action academic-action-edit">
+
+                        <i class="bi bi-pencil"></i>
+                        Edit
+
+                </a>
+
+                <a href="@Url.Action("Delete", "Subjects")/${Id}"
+           class="academic-action academic-action-delete">
+
+                        <i class="bi bi-trash"></i>
+                        Delete
+
+                </a>
+        }
+
+    </div>
+
+</script>

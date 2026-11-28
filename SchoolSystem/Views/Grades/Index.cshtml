@@ -1,12 +1,30 @@
 ﻿@using SchoolSystem.Data.Entities
+@using SchoolSystem.Helpers
 @model IEnumerable<Grade>
 
 @{
     ViewData["Title"] = "Grades";
 
-    var gradeCount = Model.Count();
-}
+    var gridData = Model.Select(item => new
+    {
+        Id = item.Id,
+        StudentNumber = item.Student.Id.ToString(),
+        StudentName = item.Student.User.FullName,
+        ClassName = item.ClassSubject.Class.Name,
+        SubjectName = item.ClassSubject.Subject.Name,
+        AssessmentType = item.Type.GetDisplayName(),
+        SchoolPeriod = $"{item.SchoolPeriod.AcademicYear} · {item.SchoolPeriod.Term.GetDisplayName()}",
+        PeriodStatus = item.SchoolPeriod.IsClosed ? "Closed" : "Open",
+        IsClosed = item.SchoolPeriod.IsClosed,
+        GradeValue = item.Value,
+        GradeDisplay = item.Value.ToString("0.##"),
+        Description = string.IsNullOrWhiteSpace(item.Description)
+            ? "—"
+            : item.Description
+    }).ToList();
 
+    var gradeCount = gridData.Count;
+}
 
 <div class="academic-page">
 
@@ -23,7 +41,6 @@
                 View and manage student assessment records.
             </p>
         </div>
-
 
         <div class="grade-page-actions">
 
@@ -57,7 +74,7 @@
     </div>
 
 
-    @if (!Model.Any())
+    @if (!gridData.Any())
     {
         <div class="academic-card">
 
@@ -98,141 +115,159 @@
             </div>
 
 
-            <div class="table-responsive">
+            <ejs-grid id="GradesGrid"
+                      dataSource="@gridData"
+                      allowPaging="true"
+                      allowSorting="true"
+                      toolbar="@(new List<string>() { "Search" })">
 
-                <table class="table academic-table grade-table">
+                <e-grid-pagesettings pageSize="10">
+                </e-grid-pagesettings>
 
-                    <thead>
-                        <tr>
-                            <th>Student Number</th>
-                            <th>Student</th>
-                            <th>Class</th>
-                            <th>Subject</th>
-                            <th>Assessment Type</th>
-                            <th>School Period</th>
-                            <th class="text-center">Grade</th>
-                            <th>Description</th>
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
+                <e-grid-columns>
 
+                    <e-grid-column field="StudentNumber"
+                                   headerText="Student Number"
+                                   width="145">
+                    </e-grid-column>
 
-                    <tbody>
+                    <e-grid-column field="StudentName"
+                                   headerText="Student"
+                                   width="190">
+                    </e-grid-column>
 
-                        @foreach (var item in Model)
-                        {
-                            <tr>
+                    <e-grid-column field="ClassName"
+                                   headerText="Class"
+                                   width="110">
+                    </e-grid-column>
 
-                                <td>
-                                    <span class="student-number">
-                                        @item.Student.Id
-                                    </span>
-                                </td>
+                    <e-grid-column field="SubjectName"
+                                   headerText="Subject"
+                                   width="160">
+                    </e-grid-column>
 
-                                <td class="fw-semibold">
-                                    @item.Student.User.FullName
-                                </td>
+                    <e-grid-column field="AssessmentType"
+                                   headerText="Assessment Type"
+                                   width="160">
+                    </e-grid-column>
 
-                                <td>
-                                    @item.ClassSubject.Class.Name
-                                </td>
+                    <e-grid-column field="SchoolPeriod"
+                                   headerText="School Period"
+                                   width="250"
+                                   template="#gradePeriodTemplate">
+                    </e-grid-column>
 
-                                <td>
-                                    @item.ClassSubject.Subject.Name
-                                </td>
+                    <e-grid-column field="GradeValue"
+                                   headerText="Grade"
+                                   width="100"
+                                   textAlign="Center"
+                                   template="#gradeScoreTemplate">
+                    </e-grid-column>
 
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Type)
-                                </td>
+                    <e-grid-column field="Description"
+                                   headerText="Description"
+                                   width="200">
+                    </e-grid-column>
 
-                                <td>
+                    <e-grid-column field="PeriodStatus"
+                                   visible="false">
+                    </e-grid-column>
 
-                                    <div class="grade-period">
+                    <e-grid-column headerText="Actions"
+                                   width="210"
+                                   textAlign="Right"
+                                   allowSorting="false"
+                                   template="#gradeActionsTemplate">
+                    </e-grid-column>
 
-                                        <span>
-                                            @item.SchoolPeriod.AcademicYear
-                                            ·
-                                            @Html.DisplayFor(modelItem => item.SchoolPeriod.Term)
-                                        </span>
+                </e-grid-columns>
 
-                                        <span class="grade-period-badge @(item.SchoolPeriod.IsClosed ? "closed" : "open")">
-
-                                            <i class="bi @(item.SchoolPeriod.IsClosed ? "bi-lock-fill" : "bi-unlock-fill")"></i>
-
-                                            @(item.SchoolPeriod.IsClosed ? "Closed" : "Open")
-
-                                        </span>
-
-                                    </div>
-
-                                </td>
-
-                                <td class="text-center">
-
-                                    <span class="grade-score">
-                                        @item.Value.ToString("0.##")
-                                    </span>
-
-                                    <span class="grade-score-total">
-                                        / 20
-                                    </span>
-
-                                </td>
-
-                                <td>
-                                    @(string.IsNullOrWhiteSpace(item.Description)
-                                        ? "—"
-                                        : item.Description)
-                                </td>
-
-                                <td>
-
-                                    <div class="academic-actions">
-
-                                        <a asp-action="Details"
-                                           asp-route-id="@item.Id"
-                                           class="academic-action academic-action-details">
-
-                                            <i class="bi bi-eye"></i>
-                                            Details
-
-                                        </a>
-
-                                        @if (!item.SchoolPeriod.IsClosed)
-                                        {
-                                            <a asp-action="Edit"
-                                               asp-route-id="@item.Id"
-                                               class="academic-action academic-action-edit">
-
-                                                <i class="bi bi-pencil"></i>
-                                                Edit
-
-                                            </a>
-
-                                            <a asp-action="Delete"
-                                               asp-route-id="@item.Id"
-                                               class="academic-action academic-action-delete">
-
-                                                <i class="bi bi-trash"></i>
-                                                Delete
-
-                                            </a>
-                                        }
-
-                                    </div>
-
-                                </td>
-
-                            </tr>
-                        }
-
-                    </tbody>
-
-                </table>
-
-            </div>
+            </ejs-grid>
 
         </div>
     }
 
 </div>
+
+
+<script id="gradePeriodTemplate" type="text/x-template">
+
+    <div class="grade-period">
+
+        <span>
+            ${SchoolPeriod}
+        </span>
+
+        ${if(IsClosed)}
+
+            <span class="grade-period-badge closed">
+
+                <i class="bi bi-lock-fill"></i>
+                Closed
+
+            </span>
+
+        ${else}
+
+            <span class="grade-period-badge open">
+
+                <i class="bi bi-unlock-fill"></i>
+                Open
+
+            </span>
+
+        ${/if}
+
+    </div>
+
+</script>
+
+
+<script id="gradeScoreTemplate" type="text/x-template">
+
+    <span class="grade-score">
+        ${GradeDisplay}
+    </span>
+
+    <span class="grade-score-total">
+        / 20
+    </span>
+
+</script>
+
+
+<script id="gradeActionsTemplate" type="text/x-template">
+
+    <div class="academic-actions">
+
+        <a href="@Url.Action("Details", "Grades")/${Id}"
+           class="academic-action academic-action-details">
+
+            <i class="bi bi-eye"></i>
+            Details
+
+        </a>
+
+        ${if(!IsClosed)}
+
+            <a href="@Url.Action("Edit", "Grades")/${Id}"
+               class="academic-action academic-action-edit">
+
+                <i class="bi bi-pencil"></i>
+                Edit
+
+            </a>
+
+            <a href="@Url.Action("Delete", "Grades")/${Id}"
+               class="academic-action academic-action-delete">
+
+                <i class="bi bi-trash"></i>
+                Delete
+
+            </a>
+
+        ${/if}
+
+    </div>
+
+</script>

@@ -2,7 +2,17 @@
 
 @{
     ViewData["Title"] = "Classes";
-    var classCount = Model.Count();
+
+    var gridData = Model.Select(item => new
+    {
+        Id = item.Id,
+        Name = item.Name,
+        AcademicYear = item.AcademicYear,
+        Shift = item.Shift.ToString(),
+        CourseName = item.Course.Name
+    }).ToList();
+
+    var classCount = gridData.Count;
 }
 
 <div class="academic-page">
@@ -51,114 +61,50 @@
         </div>
 
 
-        @if (Model.Any())
+        @if (gridData.Any())
         {
-            <div class="table-responsive">
+            <ejs-grid id="ClassesGrid"
+                      dataSource="@gridData"
+                      allowPaging="true"
+                      allowSorting="true"
+                      toolbar="@(new List<string>() { "Search" })">
 
-                <table class="table academic-table">
+                <e-grid-pagesettings pageSize="10">
+                </e-grid-pagesettings>
 
-                    <thead>
-                        <tr>
-                            <th>Class</th>
-                            <th>Academic Year</th>
-                            <th>Shift</th>
-                            <th>Course</th>
+                <e-grid-columns>
 
-                            <th class="text-end">
-                                Actions
-                            </th>
-                        </tr>
-                    </thead>
+                    <e-grid-column field="Name"
+                                   headerText="Class"
+                                   width="160"
+                                   template="#classNameTemplate">
+                    </e-grid-column>
 
-                    <tbody>
+                    <e-grid-column field="AcademicYear"
+                                   headerText="Academic Year"
+                                   width="160">
+                    </e-grid-column>
 
-                        @foreach (var item in Model)
-                        {
-                            <tr>
+                    <e-grid-column field="Shift"
+                                   headerText="Shift"
+                                   width="130">
+                    </e-grid-column>
 
-                                <td>
-                                    <div class="academic-item-name">
+                    <e-grid-column field="CourseName"
+                                   headerText="Course"
+                                   width="240">
+                    </e-grid-column>
 
-                                        <div class="academic-item-icon">
-                                            <i class="bi bi-door-open"></i>
-                                        </div>
+                    <e-grid-column headerText="Actions"
+                                   width="310"
+                                   textAlign="Right"
+                                   allowSorting="false"
+                                   template="#classActionsTemplate">
+                    </e-grid-column>
 
-                                        <span>
-                                            @item.Name
-                                        </span>
+                </e-grid-columns>
 
-                                    </div>
-                                </td>
-
-                                <td>
-                                    @item.AcademicYear
-                                </td>
-
-                                <td>
-                                    @item.Shift
-                                </td>
-
-                                <td>
-                                    @item.Course.Name
-                                </td>
-
-                                <td>
-
-                                    <div class="academic-actions">
-
-                                        <a asp-action="Details"
-                                           asp-route-id="@item.Id"
-                                           class="academic-action academic-action-details">
-
-                                            <i class="bi bi-eye"></i>
-                                            Details
-
-                                        </a>
-
-
-                                        @if (User.IsInRole("Employee"))
-                                        {
-                                            <a asp-action="Edit"
-                                               asp-route-id="@item.Id"
-                                               class="academic-action academic-action-edit">
-
-                                                <i class="bi bi-pencil"></i>
-                                                Edit
-
-                                            </a>
-
-                                            <a asp-action="Delete"
-                                               asp-route-id="@item.Id"
-                                               class="academic-action academic-action-delete">
-
-                                                <i class="bi bi-trash"></i>
-                                                Delete
-
-                                            </a>
-
-                                            <a asp-controller="ClassSubjects"
-                                               asp-action="ManageSubjects"
-                                               asp-route-id="@item.Id"
-                                               class="academic-action academic-action-manage">
-
-                                                <i class="bi bi-journal-check"></i>
-                                                Manage Subjects
-
-                                            </a>
-                                        }
-
-                                    </div>
-
-                                </td>
-
-                            </tr>
-                        }
-
-                    </tbody>
-
-                </table>
-
-            </div>
+            </ejs-grid>
         }
         else
         {
@@ -191,3 +137,64 @@
     </div>
 
 </div>
+
+
+<script id="classNameTemplate" type="text/x-template">
+
+    <div class="academic-item-name">
+
+        <div class="academic-item-icon">
+            <i class="bi bi-door-open"></i>
+        </div>
+
+        <span>
+            ${Name}
+        </span>
+
+    </div>
+
+</script>
+
+
+<script id="classActionsTemplate" type="text/x-template">
+
+    <div class="academic-actions">
+
+        <a href="@Url.Action("Details", "Classes")/${Id}"
+           class="academic-action academic-action-details">
+
+            <i class="bi bi-eye"></i>
+            Details
+
+        </a>
+
+        @if (User.IsInRole("Employee"))
+        {
+                <a href="@Url.Action("Edit", "Classes")/${Id}"
+           class="academic-action academic-action-edit">
+
+                        <i class="bi bi-pencil"></i>
+                        Edit
+
+                </a>
+
+                <a href="@Url.Action("Delete", "Classes")/${Id}"
+           class="academic-action academic-action-delete">
+
+                        <i class="bi bi-trash"></i>
+                        Delete
+
+                </a>
+
+                <a href="@Url.Action("ManageSubjects", "ClassSubjects")/${Id}"
+           class="academic-action academic-action-manage">
+
+                        <i class="bi bi-journal-check"></i>
+                        Manage Subjects
+
+                </a>
+        }
+
+    </div>
+
+</script>

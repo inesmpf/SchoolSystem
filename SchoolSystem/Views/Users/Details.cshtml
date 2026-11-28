@@ -2,59 +2,115 @@
 
 @{
     ViewData["Title"] = "User Details";
-    var roleClass = Model.Role == "Employee" ? "employee" : "student";
+
+    var roleClass = Model.Role == "Employee"
+        ? "employee"
+        : "student";
 }
 
 <div class="page-header">
+
     <div>
         <h1>User Details</h1>
         <p>View the information of the selected user.</p>
     </div>
+
 </div>
 
 <div class="form-page">
+
     <div class="form-card">
+
         <div class="form-card-header">
             <h2>@Model.User.FullName</h2>
             <p>Detailed information about this user.</p>
         </div>
 
         <div class="form-card-body">
+
             <div class="details-grid">
+
                 <div class="details-field">
+
                     <label>First Name</label>
-                    <input class="form-control form-control-readonly" value="@Model.User.FirstName" readonly />
+
+                    <input class="form-control form-control-readonly"
+                           value="@Model.User.FirstName"
+                           readonly />
+
                 </div>
 
                 <div class="details-field">
+
                     <label>Last Name</label>
-                    <input class="form-control form-control-readonly" value="@Model.User.LastName" readonly />
+
+                    <input class="form-control form-control-readonly"
+                           value="@Model.User.LastName"
+                           readonly />
+
                 </div>
 
                 <div class="details-field">
+
                     <label>Email</label>
-                    <input class="form-control form-control-readonly" value="@Model.User.Email" readonly />
+
+                    <input class="form-control form-control-readonly"
+                           value="@Model.User.Email"
+                           readonly />
+
                 </div>
 
                 <div class="details-field">
+
                     <label>Phone Number</label>
-                    <input class="form-control form-control-readonly" value="@Model.User.PhoneNumber" readonly />
+
+                    <input class="form-control form-control-readonly"
+                           value="@(string.IsNullOrEmpty(Model.User.PhoneNumber)
+                               ? "—"
+                               : Model.User.PhoneNumber)"
+                           readonly />
+
                 </div>
 
                 <div class="details-field">
+
                     <label>Role</label>
+
                     <div class="pt-2">
+
                         <span class="details-role-badge @roleClass">
                             @Model.Role
                         </span>
+
                     </div>
+
                 </div>
+
             </div>
 
-            <div class="form-actions">
-                <a asp-action="Edit" asp-route-id="@Model.User.Id" class="btn btn-primary">Edit User</a>
-                <a asp-action="Index" class="form-back-link">Back to List</a>
+            <div class="form-actions form-actions-split">
+
+                <a asp-action="Index"
+                   class="form-back-link">
+
+                    <i class="bi bi-arrow-left"></i>
+                    Back to List
+
+                </a>
+
+                <a asp-action="Edit"
+                   asp-route-id="@Model.User.Id"
+                   class="btn btn-primary">
+
+                    <i class="bi bi-pencil me-1"></i>
+                    Edit User
+
+                </a>
+
             </div>
+
         </div>
+
     </div>
+
 </div>

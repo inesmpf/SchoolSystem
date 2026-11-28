@@ -5,9 +5,36 @@
 
     var currentStatus = ViewBag.CurrentStatus as string ?? "active";
     var isInactive = currentStatus == "inactive";
-    var studentCount = Model.Count();
-}
 
+    var gridData = Model.Select(student =>
+    {
+        var activeEnrollment = student.Enrollments
+            .FirstOrDefault(e => e.IsActive);
+
+        var classInfo = isInactive
+            ? (student.Enrollments.Any()
+                ? string.Join(
+                    ", ",
+                    student.Enrollments
+                        .OrderByDescending(e => e.Class.AcademicYear)
+                        .Select(e => $"{e.Class.Name} ({e.Class.AcademicYear})"))
+                : "No enrollment history")
+            : (activeEnrollment != null
+                ? $"{activeEnrollment.Class.Name} · {activeEnrollment.Class.AcademicYear}"
+                : "No active class");
+
+        return new
+        {
+            Id = student.Id,
+            StudentNumber = student.Id.ToString(),
+            FullName = $"{student.User.FirstName} {student.User.LastName}",
+            Email = student.User.Email ?? string.Empty,
+            ClassInfo = classInfo
+        };
+    }).ToList();
+
+    var studentCount = gridData.Count;
+}
 
 <div class="academic-page">
 
@@ -24,7 +51,6 @@
                 Manage active and inactive students.
             </p>
         </div>
-
 
         <a asp-action="Create"
            class="academic-page-primary-action">
@@ -48,7 +74,6 @@
 
         </a>
 
-
         <a asp-action="Index"
            asp-route-status="inactive"
            class="student-status-tab @(isInactive ? "active" : "")">
@@ -61,7 +86,7 @@
     </div>
 
 
-    @if (Model.Any())
+    @if (gridData.Any())
     {
         <div class="academic-card">
 
@@ -86,173 +111,49 @@
             </div>
 
 
-            <div class="table-responsive">
+            <ejs-grid id="StudentsGrid"
+                      dataSource="@gridData"
+                      allowPaging="true"
+                      allowSorting="true"
+                      toolbar="@(new List<string>() { "Search" })">
 
-                <table class="table academic-table">
+                <e-grid-pagesettings pageSize="10">
+                </e-grid-pagesettings>
 
-                    <thead>
-                        <tr>
-                            <th>Student Number</th>
-                            <th>Name</th>
-                            <th>Email</th>
+                <e-grid-columns>
 
-                            @if (isInactive)
-                            {
-                                <th>Previous Classes</th>
-                            }
-                            else
-                            {
-                                <th>Class</th>
-                            }
+                    <e-grid-column field="StudentNumber"
+                                   headerText="Student Number"
+                                   width="150">
+                    </e-grid-column>
 
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
+                    <e-grid-column field="FullName"
+                                   headerText="Name"
+                                   width="220"
+                                   template="#studentNameTemplate">
+                    </e-grid-column>
 
+                    <e-grid-column field="Email"
+                                   headerText="Email"
+                                   width="250">
+                    </e-grid-column>
 
-                    <tbody>
+                    <e-grid-column field="ClassInfo"
+                                   headerText="@(isInactive ? "Previous Classes" : "Class")"
+                                   width="220"
+                                   template="#studentClassTemplate">
+                    </e-grid-column>
 
-                        @foreach (var student in Model)
-                        {
-                            var activeEnrollment = student.Enrollments
-                                .FirstOrDefault(e => e.IsActive);
+                    <e-grid-column headerText="Actions"
+                                   width="220"
+                                   textAlign="Right"
+                                   allowSorting="false"
+                                   template="#studentActionsTemplate">
+                    </e-grid-column>
 
-                            <tr>
+                </e-grid-columns>
 
-                                <td>
-                                    <span class="student-number">
-                                        @student.Id
-                                    </span>
-                                </td>
-
-
-                                <td>
-
-                                    <div class="academic-item-name">
-
-                                        <div class="academic-item-icon">
-                                            <i class="bi bi-person"></i>
-                                        </div>
-
-                                        <span>
-                                            @student.User.FirstName
-                                            @student.User.LastName
-                                        </span>
-
-                                    </div>
-
-                                </td>
-
-
-                                <td>
-                                    <span class="student-email">
-                                        @student.User.Email
-                                    </span>
-                                </td>
-
-
-                                <td>
-
-                                    @if (isInactive)
-                                    {
-                                        if (student.Enrollments.Any())
-                                        {
-                                            @string.Join(
-                                                ", ",
-                                                student.Enrollments
-                                                    .OrderByDescending(e => e.Class.AcademicYear)
-                                                    .Select(e => $"{e.Class.Name} ({e.Class.AcademicYear})"))
-                                        }
-                                        else
-                                        {
-                                            <span class="text-muted">
-                                                No enrollment history
-                                            </span>
-                                        }
-                                    }
-                                    else
-                                    {
-                                        if (activeEnrollment != null)
-                                        {
-                                            <span class="student-class">
-                                                @activeEnrollment.Class.Name
-                                            </span>
-
-                                            <span class="student-academic-year">
-                                                @activeEnrollment.Class.AcademicYear
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <span class="text-muted">
-                                                No active class
-                                            </span>
-                                        }
-
-                                    }
-
-                                </td>
-
-
-                                <td>
-
-                                    <div class="academic-actions">
-
-                                        <a asp-action="Details"
-                                           asp-route-id="@student.Id"
-                                           class="academic-action academic-action-details">
-
-                                            <i class="bi bi-eye"></i>
-                                            Details
-
-                                        </a>
-
-
-                                        @if (isInactive)
-                                        {
-                                            <a asp-action="Reactivate"
-                                               asp-route-id="@student.Id"
-                                               class="academic-action academic-action-reactivate">
-
-                                                <i class="bi bi-person-check"></i>
-                                                Reactivate
-
-                                            </a>
-                                        }
-                                        else
-                                        {
-                                            <a asp-action="Edit"
-                                               asp-route-id="@student.Id"
-                                               class="academic-action academic-action-edit">
-
-                                                <i class="bi bi-pencil"></i>
-                                                Edit
-
-                                            </a>
-
-
-                                            <a asp-action="Delete"
-                                               asp-route-id="@student.Id"
-                                               class="academic-action academic-action-delete">
-
-                                                <i class="bi bi-person-x"></i>
-                                                Deactivate
-
-                                            </a>
-                                        }
-
-                                    </div>
-
-                                </td>
-
-                            </tr>
-                        }
-
-                    </tbody>
-
-                </table>
-
-            </div>
+            </ejs-grid>
 
         </div>
     }
@@ -284,3 +185,75 @@
     }
 
 </div>
+
+
+<script id="studentNameTemplate" type="text/x-template">
+
+    <div class="academic-item-name">
+
+        <div class="academic-item-icon">
+            <i class="bi bi-person"></i>
+        </div>
+
+        <span>
+            ${FullName}
+        </span>
+
+    </div>
+
+</script>
+
+
+<script id="studentClassTemplate" type="text/x-template">
+
+    <span class="student-class">
+        ${ClassInfo}
+    </span>
+
+</script>
+
+
+<script id="studentActionsTemplate" type="text/x-template">
+
+    <div class="academic-actions">
+
+        <a href="@Url.Action("Details", "Students")/${Id}"
+           class="academic-action academic-action-details">
+
+            <i class="bi bi-eye"></i>
+            Details
+
+        </a>
+
+        @if (isInactive)
+        {
+                <a href="@Url.Action("Reactivate", "Students")/${Id}"
+           class="academic-action academic-action-reactivate">
+
+                        <i class="bi bi-person-check"></i>
+                        Reactivate
+
+                </a>
+        }
+        else
+        {
+                <a href="@Url.Action("Edit", "Students")/${Id}"
+           class="academic-action academic-action-edit">
+
+                        <i class="bi bi-pencil"></i>
+                        Edit
+
+                </a>
+
+                <a href="@Url.Action("Delete", "Students")/${Id}"
+           class="academic-action academic-action-delete">
+
+                        <i class="bi bi-person-x"></i>
+                        Deactivate
+
+                </a>
+        }
+
+    </div>
+
+</script>
