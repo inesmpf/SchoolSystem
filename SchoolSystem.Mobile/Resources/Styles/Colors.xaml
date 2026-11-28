@@ -6,31 +6,38 @@
 
     <!-- Brand -->
 
-    <Color x:Key="Primary">#2563EB</Color>
-    <Color x:Key="PrimaryDark">#1D4ED8</Color>
-    <Color x:Key="PrimaryLight">#DBEAFE</Color>
+    <Color x:Key="Primary">#C96F47</Color>
+    <Color x:Key="PrimaryDark">#A95435</Color>
+    <Color x:Key="PrimaryLight">#F4E5DD</Color>
 
-    <Color x:Key="Success">#16A34A</Color>
-    <Color x:Key="Warning">#D97706</Color>
-    <Color x:Key="Danger">#DC2626</Color>
+    <Color x:Key="Navy">#20324A</Color>
+    <Color x:Key="NavyDark">#162436</Color>
+    <Color x:Key="NavyLight">#314861</Color>
+
+    <Color x:Key="Cream">#F7F3EC</Color>
+    <Color x:Key="CreamDark">#E9E1D6</Color>
+
+    <Color x:Key="Success">#4F7A63</Color>
+    <Color x:Key="Warning">#C58A3D</Color>
+    <Color x:Key="Danger">#B94A48</Color>
 
 
     <!-- Light theme -->
 
-    <Color x:Key="LightBackground">#F5F7FA</Color>
+    <Color x:Key="LightBackground">#F7F3EC</Color>
     <Color x:Key="LightSurface">#FFFFFF</Color>
-    <Color x:Key="LightText">#1F2937</Color>
-    <Color x:Key="LightSecondaryText">#64748B</Color>
-    <Color x:Key="LightBorder">#E2E8F0</Color>
+    <Color x:Key="LightText">#20324A</Color>
+    <Color x:Key="LightSecondaryText">#6F6A64</Color>
+    <Color x:Key="LightBorder">#E4DDD3</Color>
 
 
     <!-- Dark theme -->
 
-    <Color x:Key="DarkBackground">#0F172A</Color>
-    <Color x:Key="DarkSurface">#1E293B</Color>
-    <Color x:Key="DarkText">#F8FAFC</Color>
-    <Color x:Key="DarkSecondaryText">#94A3B8</Color>
-    <Color x:Key="DarkBorder">#334155</Color>
+    <Color x:Key="DarkBackground">#162436</Color>
+    <Color x:Key="DarkSurface">#20324A</Color>
+    <Color x:Key="DarkText">#F7F3EC</Color>
+    <Color x:Key="DarkSecondaryText">#CEC6BC</Color>
+    <Color x:Key="DarkBorder">#3A5068</Color>
 
 
     <!-- Common -->

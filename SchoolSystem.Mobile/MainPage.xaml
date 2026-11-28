@@ -4,34 +4,53 @@
     x:Class="SchoolSystem.Mobile.MainPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="SchoolSystem">
+    Title="Leonor de Avis"
+    BackgroundColor="{AppThemeBinding
+        Light={StaticResource LightBackground},
+        Dark={StaticResource DarkBackground}}">
 
-    <ScrollView>
+    <ScrollView
+        BackgroundColor="{AppThemeBinding
+            Light={StaticResource LightBackground},
+            Dark={StaticResource DarkBackground}}">
 
         <VerticalStackLayout
-            Padding="28"
-            Spacing="24"
-            VerticalOptions="Center">
+            Padding="24,28"
+            Spacing="24">
 
-
-            <!-- Logo / image -->
-
-            <Image
-                x:Name="LogoImage"
-                Source="schoollogo.png"
-                HeightRequest="120"
-                Aspect="AspectFit"
-                HorizontalOptions="Center" />
-
-
-            <!-- Welcome text -->
+            <!-- School identity -->
 
             <VerticalStackLayout
-                Spacing="6">
+                Spacing="10"
+                HorizontalOptions="Center">
+
+                <Image
+                    x:Name="LogoImage"
+                    Source="schoollogo.png"
+                    HeightRequest="100"
+                    Aspect="AspectFit"
+                    HorizontalOptions="Center" />
 
                 <Label
-                    Text="SchoolSystem"
+                    Text="CALDAS DA RAINHA · PORTUGAL"
+                    FontSize="11"
+                    FontAttributes="Bold"
+                    TextColor="{StaticResource Primary}"
+                    CharacterSpacing="1.2"
+                    HorizontalOptions="Center" />
+
+                <Label
+                    Text="Leonor de Avis"
                     Style="{StaticResource PageTitleStyle}"
+                    HorizontalTextAlignment="Center"
+                    HorizontalOptions="Center" />
+
+                <Label
+                    Text="Secondary School"
+                    FontSize="18"
+                    TextColor="{AppThemeBinding
+                        Light={StaticResource Navy},
+                        Dark={StaticResource DarkText}}"
                     HorizontalOptions="Center" />
 
                 <Label
@@ -41,14 +60,11 @@
 
             </VerticalStackLayout>
 
+            <!-- Academic management -->
 
-            <!-- Main card -->
+            <Border Style="{StaticResource CardStyle}">
 
-            <Border
-                Style="{StaticResource CardStyle}">
-
-                <VerticalStackLayout
-                    Spacing="16">
+                <VerticalStackLayout Spacing="14">
 
                     <Label
                         Text="Academic Management"
@@ -66,14 +82,8 @@
 
             </Border>
 
-
             <!-- Theme -->
 
-            <Button
-                x:Name="ThemeButton"
-                Text="Dark Mode"
-                Style="{StaticResource SecondaryButtonStyle}"
-                Clicked="OnThemeClicked" />
 
         </VerticalStackLayout>
 

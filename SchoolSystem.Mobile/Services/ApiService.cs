@@ -16,11 +16,7 @@ namespace SchoolSystem.Mobile.Services
             handler.ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
 #endif
 
-#if ANDROID
-            var baseUrl = "https://10.0.2.2:7061/api/";
-#else
-            var baseUrl = "https://localhost:7061/api/";
-#endif
+            var baseUrl = "http://leonordeavis.runasp.net/api/";
 
             _httpClient = new HttpClient(handler)
             {

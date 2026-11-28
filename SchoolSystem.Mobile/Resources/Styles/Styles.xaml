@@ -12,10 +12,10 @@
     <Style TargetType="ContentPage">
 
         <Setter
-            Property="BackgroundColor"
-            Value="{AppThemeBinding
-                Light={StaticResource LightBackground},
-                Dark={StaticResource DarkBackground}}" />
+        Property="BackgroundColor"
+        Value="{AppThemeBinding
+            Light={StaticResource LightBackground},
+            Dark={StaticResource NavyDark}}" />
 
     </Style>
 
@@ -28,9 +28,7 @@
         x:Key="BaseLabelStyle"
         TargetType="Label">
 
-        <Setter
-            Property="FontFamily"
-            Value="OpenSansRegular" />
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
 
         <Setter
             Property="TextColor"
@@ -40,13 +38,6 @@
 
     </Style>
 
-
-    <!--
-        GLOBAL LABEL STYLE
-
-        This style applies automatically
-        to Labels throughout the application.
-    -->
 
     <Style
         TargetType="Label"
@@ -63,10 +54,13 @@
         BasedOn="{StaticResource BaseLabelStyle}">
 
         <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontAttributes" Value="Bold" />
 
         <Setter
-            Property="FontAttributes"
-            Value="Bold" />
+            Property="TextColor"
+            Value="{AppThemeBinding
+                Light={StaticResource Navy},
+                Dark={StaticResource DarkText}}" />
 
     </Style>
 
@@ -77,10 +71,13 @@
         BasedOn="{StaticResource BaseLabelStyle}">
 
         <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontAttributes" Value="Bold" />
 
         <Setter
-            Property="FontAttributes"
-            Value="Bold" />
+            Property="TextColor"
+            Value="{AppThemeBinding
+                Light={StaticResource Navy},
+                Dark={StaticResource DarkText}}" />
 
     </Style>
 
@@ -107,61 +104,57 @@
 
     <Style TargetType="Button">
 
-        <Setter
-            Property="BackgroundColor"
-            Value="{StaticResource Primary}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+        <Setter Property="TextColor" Value="{StaticResource White}" />
 
-        <Setter
-            Property="TextColor"
-            Value="{StaticResource White}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontSize" Value="14" />
 
-        <Setter
-            Property="FontAttributes"
-            Value="Bold" />
-
-        <Setter
-            Property="FontSize"
-            Value="14" />
-
-        <Setter
-            Property="CornerRadius"
-            Value="10" />
-
-        <Setter
-            Property="HeightRequest"
-            Value="48" />
-
-        <Setter
-            Property="Padding"
-            Value="18,10" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="HeightRequest" Value="48" />
+        <Setter Property="Padding" Value="18,10" />
 
     </Style>
 
 
     <Style
-        x:Key="SecondaryButtonStyle"
+    x:Key="SecondaryButtonStyle"
+    TargetType="Button">
+
+        <Setter
+        Property="BackgroundColor"
+        Value="{AppThemeBinding
+            Light={StaticResource LightSurface},
+            Dark={StaticResource NavyLight}}" />
+
+        <Setter
+        Property="TextColor"
+        Value="{AppThemeBinding
+            Light={StaticResource Navy},
+            Dark={StaticResource Cream}}" />
+
+        <Setter
+        Property="BorderColor"
+        Value="{AppThemeBinding
+            Light={StaticResource Navy},
+            Dark={StaticResource CreamDark}}" />
+
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="HeightRequest" Value="48" />
+
+    </Style>
+
+
+    <Style
+        x:Key="DangerButtonStyle"
         TargetType="Button">
 
-        <Setter
-            Property="BackgroundColor"
-            Value="{AppThemeBinding
-                Light={StaticResource LightSurface},
-                Dark={StaticResource DarkSurface}}" />
-
-        <Setter
-            Property="TextColor"
-            Value="{StaticResource Primary}" />
-
-        <Setter
-            Property="BorderColor"
-            Value="{StaticResource Primary}" />
-
-        <Setter
-            Property="BorderWidth"
-            Value="1" />
-
+        <Setter Property="BackgroundColor" Value="{StaticResource Danger}" />
+        <Setter Property="TextColor" Value="{StaticResource White}" />
+        <Setter Property="FontAttributes" Value="Bold" />
         <Setter Property="CornerRadius" Value="10" />
-
         <Setter Property="HeightRequest" Value="48" />
 
     </Style>
@@ -191,9 +184,8 @@
                 Light={StaticResource LightSecondaryText},
                 Dark={StaticResource DarkSecondaryText}}" />
 
-        <Setter
-            Property="HeightRequest"
-            Value="48" />
+        <Setter Property="HeightRequest" Value="48" />
+        <Setter Property="Margin" Value="0,4" />
 
     </Style>
 
@@ -218,23 +210,23 @@
                 Light={StaticResource LightBorder},
                 Dark={StaticResource DarkBorder}}" />
 
-        <Setter
-            Property="StrokeThickness"
-            Value="1" />
-
-        <Setter
-            Property="Padding"
-            Value="18" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Padding" Value="18" />
 
         <Setter Property="StrokeShape">
-
             <Setter.Value>
-
-                <RoundRectangle
-                    CornerRadius="14" />
-
+                <RoundRectangle CornerRadius="14" />
             </Setter.Value>
+        </Setter>
 
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <Shadow
+                    Brush="#22000000"
+                    Offset="0,3"
+                    Radius="8"
+                    Opacity="0.18" />
+            </Setter.Value>
         </Setter>
 
     </Style>

@@ -1,12 +1,12 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-
-namespace SchoolSystem.Mobile
+﻿namespace SchoolSystem.Mobile
 {
     public partial class App : Application
     {
         public App()
         {
             InitializeComponent();
+
+            UserAppTheme = AppTheme.Light;
         }
 
         protected override Window CreateWindow(IActivationState? activationState)

@@ -29,30 +29,4 @@ public partial class MainPage : ContentPage
             LogoImage.ScaleTo(1, 500)
         );
     }
-
-    private void OnThemeClicked(object sender, EventArgs e)
-    {
-        if (Application.Current == null)
-        {
-            return;
-        }
-
-        AppTheme newTheme;
-
-        if (Application.Current.RequestedTheme == AppTheme.Dark)
-        {
-            newTheme = AppTheme.Light;
-        }
-        else
-        {
-            newTheme = AppTheme.Dark;
-        }
-
-        Application.Current.UserAppTheme = newTheme;
-
-        ThemeButton.Text =
-            newTheme == AppTheme.Dark
-                ? "Light Mode"
-                : "Dark Mode";
-    }
 }
