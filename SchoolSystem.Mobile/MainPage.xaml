@@ -6,32 +6,77 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     Title="SchoolSystem">
 
-    <VerticalStackLayout
-        Padding="30"
-        Spacing="20"
-        VerticalOptions="Center">
+    <ScrollView>
 
-        <Image
-            Source="dotnet_bot.png"
-            HeightRequest="140"
-            Aspect="AspectFit" />
+        <VerticalStackLayout
+            Padding="28"
+            Spacing="24"
+            VerticalOptions="Center">
 
-        <Label
-            Text="SchoolSystem"
-            FontSize="32"
-            FontAttributes="Bold"
-            HorizontalOptions="Center" />
 
-        <Label
-            Text="Mobile academic management"
-            FontSize="16"
-            TextColor="Gray"
-            HorizontalOptions="Center" />
+            <!-- Logo / image -->
 
-        <Button
-            Text="Manage Subjects"
-            Clicked="OnSubjectsClicked" />
+            <Image
+                x:Name="LogoImage"
+                Source="schoollogo.png"
+                HeightRequest="120"
+                Aspect="AspectFit"
+                HorizontalOptions="Center" />
 
-    </VerticalStackLayout>
+
+            <!-- Welcome text -->
+
+            <VerticalStackLayout
+                Spacing="6">
+
+                <Label
+                    Text="SchoolSystem"
+                    Style="{StaticResource PageTitleStyle}"
+                    HorizontalOptions="Center" />
+
+                <Label
+                    Text="Mobile academic management"
+                    Style="{StaticResource BodyLabelStyle}"
+                    HorizontalOptions="Center" />
+
+            </VerticalStackLayout>
+
+
+            <!-- Main card -->
+
+            <Border
+                Style="{StaticResource CardStyle}">
+
+                <VerticalStackLayout
+                    Spacing="16">
+
+                    <Label
+                        Text="Academic Management"
+                        Style="{StaticResource SectionTitleStyle}" />
+
+                    <Label
+                        Text="View and manage the subjects available in the school."
+                        Style="{StaticResource BodyLabelStyle}" />
+
+                    <Button
+                        Text="Manage Subjects"
+                        Clicked="OnSubjectsClicked" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
+
+            <!-- Theme -->
+
+            <Button
+                x:Name="ThemeButton"
+                Text="Dark Mode"
+                Style="{StaticResource SecondaryButtonStyle}"
+                Clicked="OnThemeClicked" />
+
+        </VerticalStackLayout>
+
+    </ScrollView>
 
 </ContentPage>

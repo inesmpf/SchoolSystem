@@ -1,7 +1,10 @@
-﻿@using SchoolSystem.Helpers
+﻿@using Microsoft.EntityFrameworkCore
+@using SchoolSystem.Data.Repositories
+@using SchoolSystem.Helpers
 
 @inject IUserHelper UserHelper
 @inject IProfileHelper ProfileHelper
+@inject IAlertRepository AlertRepository
 
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
@@ -10,15 +13,22 @@
     SchoolSystem.Data.Entities.User? layoutUser = null;
     string? layoutRole = null;
     string? layoutImage = null;
+    int layoutPendingAlertsCount = 0;
 
     if (User.Identity.IsAuthenticated)
     {
         layoutUser = await UserHelper.GetUserByEmailAsync(User.Identity.Name);
-
         if (layoutUser != null)
         {
             layoutRole = await UserHelper.GetUserRoleAsync(layoutUser);
             layoutImage = ProfileHelper.GetImageFullPath(layoutUser.ImageId);
+
+            if (layoutRole == "Admin")
+            {
+                layoutPendingAlertsCount = await AlertRepository
+                    .GetAll()
+                    .CountAsync(a => !a.IsResolved);
+            }
         }
     }
 }
@@ -434,13 +444,26 @@
                 <div class="topbar-actions">
 
 
-                    <button class="topbar-icon-button"
-                            type="button"
-                            title="Notifications">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a class="topbar-icon-button topbar-alert-link"
+                           asp-controller="Alerts"
+                           asp-action="Index"
+                           title="Pending alerts">
 
-                        <i class="bi bi-bell"></i>
+                            <i class="bi bi-bell"></i>
 
-                    </button>
+                            @if (layoutPendingAlertsCount > 0)
+                            {
+                                <span class="topbar-alert-badge">
+                                    @(layoutPendingAlertsCount > 99
+                                        ? "99+"
+                                        : layoutPendingAlertsCount.ToString())
+                                </span>
+                            }
+
+                        </a>
+                    }
 
 
                     <a class="topbar-profile"

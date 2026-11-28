@@ -7,6 +7,25 @@
     xmlns:models="clr-namespace:SchoolSystem.Mobile.Models"
     Title="Subjects">
 
+
+    <!-- LOCAL STYLE -->
+
+    <ContentPage.Resources>
+
+        <Style
+            x:Key="SubjectHoursStyle"
+            TargetType="Label"
+            BasedOn="{StaticResource BodyLabelStyle}">
+
+            <Setter
+                Property="FontSize"
+                Value="12" />
+
+        </Style>
+
+    </ContentPage.Resources>
+
+
     <ContentPage.ToolbarItems>
 
         <ToolbarItem
@@ -15,20 +34,32 @@
 
     </ContentPage.ToolbarItems>
 
+
     <Grid
         Padding="20"
-        RowDefinitions="Auto,*"
+        RowDefinitions="Auto,Auto,*"
         RowSpacing="15">
+
+
+        <!-- Header -->
 
         <Label
             Grid.Row="0"
             Text="Subjects"
-            FontSize="28"
-            FontAttributes="Bold" />
+            Style="{StaticResource PageTitleStyle}" />
+
+
+        <Label
+            Grid.Row="1"
+            Text="Select a subject to view its details."
+            Style="{StaticResource BodyLabelStyle}" />
+
+
+        <!-- Subjects list -->
 
         <RefreshView
             x:Name="SubjectsRefreshView"
-            Grid.Row="1"
+            Grid.Row="2"
             Refreshing="OnRefreshing">
 
             <CollectionView
@@ -36,49 +67,63 @@
                 SelectionMode="Single"
                 SelectionChanged="OnSelectionChanged">
 
+
                 <CollectionView.EmptyView>
 
-                    <Label
-                        Text="No subjects found."
-                        HorizontalOptions="Center"
-                        VerticalOptions="Center"
-                        TextColor="Gray" />
+                    <VerticalStackLayout
+                        Spacing="8"
+                        VerticalOptions="Center">
+
+                        <Label
+                            Text="No subjects found."
+                            Style="{StaticResource SectionTitleStyle}"
+                            HorizontalOptions="Center" />
+
+                        <Label
+                            Text="Add a subject to get started."
+                            Style="{StaticResource BodyLabelStyle}"
+                            HorizontalOptions="Center" />
+
+                    </VerticalStackLayout>
 
                 </CollectionView.EmptyView>
 
+
                 <CollectionView.ItemTemplate>
 
-                    <DataTemplate x:DataType="models:Subject">
+                    <DataTemplate
+                        x:DataType="models:Subject">
 
                         <Border
-                            Padding="15"
-                            Margin="0,0,0,10"
-                            Stroke="#D1D5DB"
-                            StrokeThickness="1">
+                            Style="{StaticResource CardStyle}"
+                            Margin="0,0,0,10">
 
                             <Grid
                                 RowDefinitions="Auto,Auto"
-                                ColumnDefinitions="*,Auto">
+                                ColumnDefinitions="*,Auto"
+                                RowSpacing="8">
 
                                 <Label
                                     Grid.Row="0"
                                     Grid.ColumnSpan="2"
                                     Text="{Binding Name}"
-                                    FontSize="17"
-                                    FontAttributes="Bold" />
+                                    Style="{StaticResource SectionTitleStyle}" />
+
 
                                 <Label
                                     Grid.Row="1"
+                                    Grid.Column="0"
                                     Text="{Binding WeeklyHours,
                                         StringFormat='Weekly: {0}h'}"
-                                    TextColor="Gray" />
+                                    Style="{StaticResource SubjectHoursStyle}" />
+
 
                                 <Label
                                     Grid.Row="1"
                                     Grid.Column="1"
                                     Text="{Binding TotalHours,
                                         StringFormat='Total: {0}h'}"
-                                    TextColor="Gray" />
+                                    Style="{StaticResource SubjectHoursStyle}" />
 
                             </Grid>
 
