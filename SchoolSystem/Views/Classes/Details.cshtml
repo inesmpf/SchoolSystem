@@ -4,99 +4,151 @@
     ViewData["Title"] = "Class Details";
 }
 
-<div class="container py-4">
+<div class="academic-page">
 
-    <div class="mb-4">
-        <h2>Class Details</h2>
-        <p class="text-muted mb-0">
-            Review the class information
-        </p>
-    </div>
+    <div class="academic-page-header">
 
-    <div class="card">
-        <div class="card-body p-4">
+        <div>
+            <span class="academic-page-eyebrow">
+                Class Information
+            </span>
 
-            <dl class="row mb-0">
+            <h1>Class Details</h1>
 
-                <dt class="col-sm-3">
-                    Name
-                </dt>
-
-                <dd class="col-sm-9">
-                    @Model.Name
-                </dd>
-
-                <dt class="col-sm-3">
-                    Academic Year
-                </dt>
-
-                <dd class="col-sm-9">
-                    @Model.AcademicYear
-                </dd>
-
-                <dt class="col-sm-3">
-                    Shift
-                </dt>
-
-                <dd class="col-sm-9">
-                    @Model.Shift
-                </dd>
-
-                <dt class="col-sm-3">
-                    Course
-                </dt>
-
-                <dd class="col-sm-9">
-                    @Model.CourseName
-                </dd>
-
-            </dl>
-
-            <hr class="my-4" />
-
-            <div>
-                <h5 class="mb-3">
-                    Subjects
-                </h5>
-
-                @if (Model.Subjects.Any())
-                {
-                    <ul class="mb-0">
-                        @foreach (var subject in Model.Subjects)
-                        {
-                            <li class="mb-1">
-                                @subject
-                            </li>
-                        }
-                    </ul>
-                }
-                else
-                {
-                    <span class="text-muted">
-                        No subjects assigned.
-                    </span>
-                }
-            </div>
-
+            <p>
+                Review the class information.
+            </p>
         </div>
-    </div>
-
-    <div class="d-flex justify-content-end gap-2 mt-3">
-
-        <a asp-action="Index"
-           class="btn btn-outline-secondary">
-            Back to Classes
-        </a>
 
         @if (User.IsInRole("Employee"))
         {
             <a asp-action="Edit"
                asp-route-id="@Model.Id"
-               class="btn btn-primary">
+               class="btn btn-primary academic-page-primary-action">
+
                 <i class="bi bi-pencil"></i>
                 Edit Class
+
             </a>
         }
+
+    </div>
+
+
+    <div class="academic-details-card">
+
+        <div class="academic-details-heading">
+
+            <div class="academic-details-icon neutral">
+                <i class="bi bi-door-open"></i>
+            </div>
+
+            <div>
+                <span>Class</span>
+                <h2>@Model.Name</h2>
+            </div>
+
+        </div>
+
+
+        <div class="academic-details-body academic-details-grid">
+
+            <div class="academic-detail-item">
+
+                <span class="academic-detail-label">
+                    Academic Year
+                </span>
+
+                <strong>
+                    @Model.AcademicYear
+                </strong>
+
+            </div>
+
+
+            <div class="academic-detail-item">
+
+                <span class="academic-detail-label">
+                    Shift
+                </span>
+
+                <strong>
+                    @Model.Shift
+                </strong>
+
+            </div>
+
+
+            <div class="academic-detail-item">
+
+                <span class="academic-detail-label">
+                    Course
+                </span>
+
+                <strong>
+                    @Model.CourseName
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="academic-details-section">
+
+            <div class="academic-details-section-header">
+
+                <div>
+                    <h3>Subjects</h3>
+                    <p>Subjects currently assigned to this class.</p>
+                </div>
+
+                <span class="academic-count">
+                    @Model.Subjects.Count
+                    @(Model.Subjects.Count == 1 ? "subject" : "subjects")
+                </span>
+
+            </div>
+
+
+            @if (Model.Subjects.Any())
+            {
+                <div class="academic-subject-list">
+
+                    @foreach (var subject in Model.Subjects)
+                    {
+                        <span class="academic-subject-pill">
+
+                            <i class="bi bi-journal-bookmark"></i>
+
+                            @subject
+
+                        </span>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <p class="academic-details-empty-text">
+                    No subjects assigned.
+                </p>
+            }
+
+        </div>
+
+    </div>
+
+
+    <div class="academic-details-actions">
+
+        <a asp-action="Index"
+           class="academic-back-link">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Classes
+
+        </a>
 
     </div>
 

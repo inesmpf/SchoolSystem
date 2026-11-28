@@ -13,29 +13,40 @@
         });
 }
 
-<div class="container">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="academic-page form-page">
+
+    <div class="academic-page-header">
 
         <div>
-            <h2>Add Grades</h2>
+            <span class="academic-page-eyebrow">
+                Assessment Management
+            </span>
 
-            <p class="text-muted mb-0">
-                Select the class, subject and assessment information
+            <h1>Add Grades</h1>
+
+            <p>
+                Select the class, subject and assessment information.
             </p>
         </div>
-
-        <a asp-action="Index"
-           class="btn btn-outline-secondary">
-            Back
-        </a>
 
     </div>
 
 
-    <div class="card shadow-sm">
+    <div class="form-card">
 
-        <div class="card-body">
+        <div class="form-card-header">
+
+            <h2>Assessment Setup</h2>
+
+            <p>
+                Choose the academic context before entering student grades.
+            </p>
+
+        </div>
+
+
+        <div class="form-card-body">
 
             <form asp-action="Create"
                   method="post"
@@ -46,9 +57,9 @@
                 </div>
 
 
-                <div class="row">
+                <div class="grade-entry-grid">
 
-                    <div class="col-md-6 mb-3">
+                    <div class="grade-form-group">
 
                         <label asp-for="ClassId"
                                class="form-label">
@@ -60,7 +71,9 @@
                                 class="form-select"
                                 id="classSelect">
 
-                            <option value="">Select a class</option>
+                            <option value="">
+                                Select a class
+                            </option>
 
                         </select>
 
@@ -71,7 +84,7 @@
                     </div>
 
 
-                    <div class="col-md-6 mb-3">
+                    <div class="grade-form-group">
 
                         <label asp-for="ClassSubjectId"
                                class="form-label">
@@ -84,7 +97,9 @@
                                 id="subjectSelect"
                                 disabled>
 
-                            <option value="">Select a subject</option>
+                            <option value="">
+                                Select a subject
+                            </option>
 
                         </select>
 
@@ -94,12 +109,8 @@
 
                     </div>
 
-                </div>
 
-
-                <div class="row">
-
-                    <div class="col-md-6 mb-3">
+                    <div class="grade-form-group">
 
                         <label asp-for="Type"
                                class="form-label">
@@ -110,7 +121,9 @@
                                 asp-items="Html.GetEnumSelectList<Grade.AssessmentType>()"
                                 class="form-select">
 
-                            <option value="">Select an assessment type</option>
+                            <option value="">
+                                Select an assessment type
+                            </option>
 
                         </select>
 
@@ -121,7 +134,7 @@
                     </div>
 
 
-                    <div class="col-md-6 mb-3">
+                    <div class="grade-form-group">
 
                         <label asp-for="SchoolPeriodId"
                                class="form-label">
@@ -134,7 +147,9 @@
                                 id="schoolPeriodSelect"
                                 disabled>
 
-                            <option value="">Select a school period</option>
+                            <option value="">
+                                Select a school period
+                            </option>
 
                         </select>
 
@@ -147,7 +162,7 @@
                 </div>
 
 
-                <div class="mb-4">
+                <div class="grade-form-group grade-form-full">
 
                     <label asp-for="Description"
                            class="form-label">
@@ -166,47 +181,64 @@
 
 
                 <div id="studentsSection"
-                     class="d-none">
+                     class="grade-students-section d-none">
 
-                    <hr />
+                    <div class="grade-students-heading">
 
-                    <div class="mb-3">
+                        <div>
+                            <h3>Student Grades</h3>
 
-                        <h5>Student Grades</h5>
+                            <p>
+                                Enter a grade between 0 and 20 for each student.
+                            </p>
+                        </div>
 
-                        <p class="text-muted mb-0">
-                            Enter a grade between 0 and 20 for each student
-                        </p>
+                        <div class="grade-entry-hint">
+                            <i class="bi bi-pencil-square"></i>
+                            Click the Grade cell to enter a value
+                        </div>
 
                     </div>
 
 
-                    <div id="gradesGrid"></div>
+                    <div class="grade-grid-wrapper">
+                        <div id="gradesGrid"></div>
+                    </div>
 
 
                     <span asp-validation-for="Students"
                           class="text-danger d-block mt-2">
                     </span>
 
-
                     <div id="clientGradeError"
                          class="text-danger d-none mt-2">
                     </div>
 
-
                     <div id="studentsInputs"></div>
 
+                </div>
 
-                    <div class="d-flex justify-content-end mt-4">
 
-                        <button type="submit"
-                                class="btn btn-primary"
-                                id="saveGradesButton"
-                                disabled>
-                            Save Grades
-                        </button>
+                <div class="grade-form-actions">
 
-                    </div>
+                    <a asp-action="Index"
+                       class="academic-back-link">
+
+                        <i class="bi bi-arrow-left"></i>
+                        Back to Grades
+
+                    </a>
+
+
+                    <button type="submit"
+                            class="academic-page-primary-action"
+                            id="saveGradesButton"
+                            disabled>
+
+                        <i class="bi bi-check-lg"></i>
+                        Save Grades
+
+                    </button>
 
                 </div>
 

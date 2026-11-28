@@ -4,17 +4,40 @@
     ViewData["Title"] = "Add Student";
 }
 
-<div class="container py-4">
 
-    <div class="mb-4">
-        <h2>Add Student</h2>
-        <p class="text-muted mb-0">
-            Enter the student's information
-        </p>
+<div class="academic-page form-page">
+
+    <div class="academic-page-header">
+
+        <div>
+            <span class="academic-page-eyebrow">
+                Student Management
+            </span>
+
+            <h1>Add Student</h1>
+
+            <p>
+                Create a new student enrollment.
+            </p>
+        </div>
+
     </div>
 
-    <div class="card">
-        <div class="card-body p-4">
+
+    <div class="form-card">
+
+        <div class="form-card-header">
+
+            <h2>Student Information</h2>
+
+            <p>
+                Complete the student's enrollment details below.
+            </p>
+
+        </div>
+
+
+        <div class="form-card-body">
 
             <form asp-action="Create"
                   method="post"
@@ -24,7 +47,8 @@
                      class="text-danger mb-3">
                 </div>
 
-                <div class="mb-3">
+
+                <div class="student-form-group student-form-full">
 
                     <label asp-for="UserId"
                            class="form-label">
@@ -47,23 +71,53 @@
 
                 </div>
 
-                <div class="mb-3">
 
-                    <label asp-for="BirthDate"
-                           class="form-label">
-                        Birth Date
-                    </label>
+                <div class="student-form-grid">
 
-                    <input asp-for="BirthDate"
-                           class="form-control" />
+                    <div class="student-form-group">
 
-                    <span asp-validation-for="BirthDate"
-                          class="text-danger">
-                    </span>
+                        <label asp-for="BirthDate"
+                               class="form-label">
+                            Birth Date
+                        </label>
+
+                        <input asp-for="BirthDate"
+                               class="form-control" />
+
+                        <span asp-validation-for="BirthDate"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <div class="student-form-group">
+
+                        <label asp-for="ClassId"
+                               class="form-label">
+                            Class
+                        </label>
+
+                        <select asp-for="ClassId"
+                                asp-items="ViewBag.ClassId"
+                                class="form-select">
+
+                            <option value="">
+                                Select a class
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="ClassId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
 
                 </div>
 
-                <div class="mb-3">
+
+                <div class="student-form-group student-form-full">
 
                     <label asp-for="Address"
                            class="form-label">
@@ -78,35 +132,28 @@
 
                 </div>
 
-                <div class="mb-3">
 
-                    <label asp-for="ClassId"
-                           class="form-label">
-                        Class
-                    </label>
+                <div class="student-photo-field">
 
-                    <select asp-for="ClassId"
-                            asp-items="ViewBag.ClassId"
-                            class="form-select">
+                    <div class="student-photo-field-header">
 
-                        <option value="">
-                            Select a class
-                        </option>
+                        <div class="student-photo-field-icon">
+                            <i class="bi bi-image"></i>
+                        </div>
 
-                    </select>
+                        <div>
+                            <label asp-for="StudentPhoto"
+                                   class="form-label">
+                                Student Photo
+                            </label>
 
-                    <span asp-validation-for="ClassId"
-                          class="text-danger">
-                    </span>
+                            <p>
+                                Upload a profile photo for the student.
+                            </p>
+                        </div>
 
-                </div>
+                    </div>
 
-                <div class="mb-3">
-
-                    <label asp-for="StudentPhoto"
-                           class="form-label">
-                        Student Photo
-                    </label>
 
                     <input asp-for="StudentPhoto"
                            type="file"
@@ -119,17 +166,24 @@
 
                 </div>
 
-                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                <div class="student-form-actions">
 
                     <a asp-action="Index"
-                       class="btn btn-outline-secondary">
-                        Cancel
+                       class="academic-back-link">
+
+                        <i class="bi bi-arrow-left"></i>
+                        Back to Students
+
                     </a>
 
+
                     <button type="submit"
-                            class="btn btn-primary">
-                        <i class="bi bi-plus-circle"></i>
+                            class="academic-page-primary-action">
+
+                        <i class="bi bi-plus-lg"></i>
                         Create Student
+
                     </button>
 
                 </div>
@@ -137,9 +191,11 @@
             </form>
 
         </div>
+
     </div>
 
 </div>
+
 
 @section Scripts {
     @{

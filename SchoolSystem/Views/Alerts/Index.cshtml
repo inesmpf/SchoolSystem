@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "Alerts";
 
+    var alertCount = Model.Count();
+
     var statusOptions = new[]
     {
         new { Text = "All", Value = "All" },
@@ -12,144 +14,184 @@
 }
 
 
-<div class="d-flex justify-content-between align-items-start mb-4">
+<div class="academic-page">
 
-    <div>
-        <h1 class="mb-1">Alerts</h1>
+    <div class="academic-page-header">
+
+        <div>
+            <span class="academic-page-eyebrow">
+                System Reports
+            </span>
+
+            <h1>Alerts</h1>
+
+            @if (User.IsInRole("Employee"))
+            {
+                <p>
+                    View and track the platform issues you have reported.
+                </p>
+            }
+            else
+            {
+                <p>
+                    Review platform issues reported by employees.
+                </p>
+            }
+        </div>
+
 
         @if (User.IsInRole("Employee"))
         {
-            <p class="text-muted mb-0">
-                View the platform issues you have reported.
-            </p>
+            <a asp-action="Create"
+               class="academic-page-primary-action">
+
+                <i class="bi bi-plus-lg"></i>
+                Create Alert
+
+            </a>
         }
-        else
-        {
-            <p class="text-muted mb-0">
-                View platform issues reported by employees.
-            </p>
-        }
+
     </div>
 
 
-    @if (User.IsInRole("Employee"))
+    @if (!Model.Any())
     {
-        <a asp-action="Create"
-           class="btn btn-primary">
+        <div class="academic-card">
 
-            <i class="bi bi-plus-lg me-1"></i>
-            Create Alert
+            <div class="academic-empty">
 
-        </a>
+                <div class="academic-empty-icon">
+                    <i class="bi bi-bell"></i>
+                </div>
+
+                <h3>No alerts found</h3>
+
+                <p>
+                    There are currently no alerts to display.
+                </p>
+
+            </div>
+
+        </div>
     }
+    else
+    {
+        <div class="academic-card alerts-card">
 
-</div>
+            <div class="academic-card-header alerts-card-header">
+
+                <div>
+                    <h2>Reported alerts</h2>
+
+                    <p>
+                        Search, filter and review reported platform issues.
+                    </p>
+                </div>
 
 
-@if (!Model.Any())
-{
-    <div class="alert alert-info">
-        No alerts were found.
-    </div>
-}
-else
-{
-    <div class="card border-0 shadow-sm">
+                <div class="alerts-card-tools">
 
-        <div class="card-body">
+                    <div class="alerts-status-filter">
 
-            <div class="d-flex justify-content-end mb-2">
+                        <label>
+                            Status
+                        </label>
 
-                <div style="width: 180px;">
+                        <ejs-dropdownlist id="StatusFilter"
+                                          dataSource="@statusOptions"
+                                          value="@("All")"
+                                          change="onStatusChange">
 
-                    <label class="form-label fw-semibold">
-                        Status
-                    </label>
+                            <e-dropdownlist-fields text="Text"
+                                                   value="Value">
+                            </e-dropdownlist-fields>
 
-                    <ejs-dropdownlist id="StatusFilter"
-                                      dataSource="@statusOptions"
-                                      value="@("All")"
-                                      change="onStatusChange">
+                        </ejs-dropdownlist>
 
-                        <e-dropdownlist-fields text="Text"
-                                               value="Value">
-                        </e-dropdownlist-fields>
+                    </div>
 
-                    </ejs-dropdownlist>
+
+                    <span class="academic-count">
+                        @alertCount @(alertCount == 1 ? "alert" : "alerts")
+                    </span>
 
                 </div>
 
             </div>
 
 
-            <ejs-grid id="AlertsGrid"
-                      dataSource="@Model"
-                      allowSorting="true"
-                      allowPaging="true"
-                      allowFiltering="true"
-                      toolbar="@(new List<string>() { "Search" })">
+            <div class="alerts-grid-wrapper">
 
-                <e-grid-filtersettings type="Menu">
-                </e-grid-filtersettings>
+                <ejs-grid id="AlertsGrid"
+                          dataSource="@Model"
+                          allowSorting="true"
+                          allowPaging="true"
+                          allowFiltering="true"
+                          toolbar="@(new List<string>() { "Search" })">
 
-                <e-grid-pagesettings pageSize="10">
-                </e-grid-pagesettings>
+                    <e-grid-filtersettings type="Menu">
+                    </e-grid-filtersettings>
 
-
-                <e-grid-columns>
-
-                    <e-grid-column field="Title"
-                                   headerText="Title"
-                                   width="220">
-                    </e-grid-column>
+                    <e-grid-pagesettings pageSize="10">
+                    </e-grid-pagesettings>
 
 
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <e-grid-column field="ReportedBy"
-                                       headerText="Reported By"
-                                       width="180">
+                    <e-grid-columns>
+
+                        <e-grid-column field="Title"
+                                       headerText="Title"
+                                       width="220">
                         </e-grid-column>
-                    }
 
 
-                    <e-grid-column field="CreatedAt"
-                                   headerText="Date"
-                                   type="date"
-                                   format="dd/MM/yyyy HH:mm"
-                                   width="170">
-                    </e-grid-column>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <e-grid-column field="ReportedBy"
+                                           headerText="Reported By"
+                                           width="180">
+                            </e-grid-column>
+                        }
 
 
-                    <e-grid-column field="Status"
-                                   headerText="Status"
-                                   template="#statusTemplate"
-                                   width="130">
-                    </e-grid-column>
+                        <e-grid-column field="CreatedAt"
+                                       headerText="Date"
+                                       type="date"
+                                       format="dd/MM/yyyy HH:mm"
+                                       width="170">
+                        </e-grid-column>
 
 
-                    <e-grid-column headerText="Actions"
-                                   template="#actionsTemplate"
-                                   textAlign="Right"
-                                   width="110"
-                                   allowSorting="false"
-                                   allowFiltering="false">
-                    </e-grid-column>
+                        <e-grid-column field="Status"
+                                       headerText="Status"
+                                       template="#statusTemplate"
+                                       width="130">
+                        </e-grid-column>
 
-                </e-grid-columns>
 
-            </ejs-grid>
+                        <e-grid-column headerText="Actions"
+                                       template="#actionsTemplate"
+                                       textAlign="Right"
+                                       width="110"
+                                       allowSorting="false"
+                                       allowFiltering="false">
+                        </e-grid-column>
+
+                    </e-grid-columns>
+
+                </ejs-grid>
+
+            </div>
 
         </div>
+    }
 
-    </div>
-}
+</div>
 
 
 <script id="statusTemplate"
         type="text/x-template">
 
-    <span class="badge ${StatusCssClass}">
+    <span class="alerts-status ${StatusCssClass}">
         ${Status}
     </span>
 
@@ -160,7 +202,7 @@ else
         type="text/x-template">
 
     <a href="@Url.Action("Details", "Alerts")/${Id}"
-       class="btn btn-sm btn-outline-primary"
+       class="alerts-action-button"
        title="View details">
 
         <i class="bi bi-eye"></i>
@@ -173,19 +215,24 @@ else
 <script>
 
     function onStatusChange(args) {
+
         var grid = document
             .getElementById("AlertsGrid")
             .ej2_instances[0];
 
         if (args.value === "All") {
+
             grid.removeFilteredColsByField("Status");
+
         }
         else {
+
             grid.filterByColumn(
                 "Status",
                 "equal",
                 args.value
             );
+
         }
     }
 

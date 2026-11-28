@@ -52,7 +52,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0" />
 
-    <title>@ViewData["Title"] - SchoolSystem</title>
+    <title>@ViewData["Title"] - Leonor de Avis Secondary School</title>
 
     <script type="importmap"></script>
 
@@ -87,9 +87,15 @@
                     <i class="bi bi-mortarboard-fill"></i>
                 </div>
 
-                <span>
-                    SchoolSystem
-                </span>
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-brand-name">
+                        Leonor de Avis
+                    </span>
+
+                    <span class="sidebar-brand-school">
+                        Secondary School
+                    </span>
+                </div>
 
             </div>
 
@@ -426,16 +432,8 @@
                     </button>
 
 
-                    <div>
-
-                        <div class="topbar-breadcrumb">
-                            Home / @ViewData["Title"]
-                        </div>
-
-                        <div class="topbar-title">
-                            @ViewData["Title"]
-                        </div>
-
+                    <div class="topbar-breadcrumb">
+                        Home / @ViewData["Title"]
                     </div>
 
                 </div>
@@ -466,32 +464,70 @@
                     }
 
 
-                    <a class="topbar-profile"
-                       asp-controller="Account"
-                       asp-action="Profile"
-                       title="@layoutUser?.FullName">
+                    <div class="dropdown">
 
-                        @if (!string.IsNullOrEmpty(layoutImage))
-                        {
-                            <img src="@layoutImage"
-                                 alt="Profile photo"
-                                 class="topbar-avatar profile-image" />
-                        }
-                        else
-                        {
-                            <div class="topbar-avatar">
+                        <button class="topbar-profile"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                title="@layoutUser?.FullName">
 
-                                @if (!string.IsNullOrEmpty(layoutUser?.FirstName))
-                                {
-                                    @layoutUser.FirstName.Substring(0, 1).ToUpper()
-                                }
+                            @if (!string.IsNullOrEmpty(layoutImage))
+                            {
+                                <img src="@layoutImage"
+                                     alt="Profile photo"
+                                     class="topbar-avatar profile-image" />
+                            }
+                            else
+                            {
+                                <div class="topbar-avatar">
 
-                            </div>
-                        }
+                                    @if (!string.IsNullOrEmpty(layoutUser?.FirstName))
+                                    {
+                                        @layoutUser.FirstName.Substring(0, 1).ToUpper()
+                                    }
 
-                    </a>
+                                </div>
+                            }
 
-                </div>
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end topbar-profile-menu">
+
+                            <li class="topbar-profile-menu-header">
+                                <strong>@layoutUser?.FullName</strong>
+                                <span>@layoutRole</span>
+                            </li>
+
+                            <li>
+                                <hr class="dropdown-divider" />
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   asp-controller="Account"
+                                   asp-action="Profile">
+
+                                    <i class="bi bi-person-circle"></i>
+                                    My Profile
+
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   asp-controller="Account"
+                                   asp-action="Logout">
+
+                                    <i class="bi bi-box-arrow-left"></i>
+                                    Logout
+
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </div>
 
 
             </header>
@@ -527,7 +563,7 @@
                     </div>
 
                     <span>
-                        SchoolSystem
+                        Leonor de Avis Secondary School
                     </span>
 
                 </a>
@@ -576,12 +612,11 @@
         </header>
 
 
-        @if (currentController == "Home" && currentAction == "Index")
+        @if ((currentController == "Home" && currentAction == "Index")
+           || (currentController == "Account" && currentAction == "Login"))
         {
             <main class="public-content">
-
                 @RenderBody()
-
             </main>
         }
         else

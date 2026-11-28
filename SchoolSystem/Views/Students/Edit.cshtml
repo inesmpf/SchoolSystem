@@ -4,17 +4,40 @@
     ViewData["Title"] = "Edit Student";
 }
 
-<div class="container py-4">
 
-    <div class="mb-4">
-        <h2>Edit Student</h2>
-        <p class="text-muted mb-0">
-            Update the student's information
-        </p>
+<div class="academic-page form-page">
+
+    <div class="academic-page-header">
+
+        <div>
+            <span class="academic-page-eyebrow">
+                Student Management
+            </span>
+
+            <h1>Edit Student</h1>
+
+            <p>
+                Update the student's personal and academic information.
+            </p>
+        </div>
+
     </div>
 
-    <div class="card">
-        <div class="card-body p-4">
+
+    <div class="form-card">
+
+        <div class="form-card-header">
+
+            <h2>Student Information</h2>
+
+            <p>
+                Update the fields below and save your changes.
+            </p>
+
+        </div>
+
+
+        <div class="form-card-body">
 
             <form asp-action="Edit"
                   method="post"
@@ -29,108 +52,153 @@
                 <input type="hidden"
                        asp-for="StudentPhotoId" />
 
+
                 <div asp-validation-summary="ModelOnly"
                      class="text-danger mb-3">
                 </div>
 
-                <div class="row">
 
-                    <div class="col-md-8">
+                <div class="student-form-grid">
 
-                        <div class="mb-3">
+                    <div class="student-form-group">
 
-                            <label class="form-label">
-                                Student Number
-                            </label>
+                        <label class="form-label">
+                            Student Number
+                        </label>
 
-                            <input value="@Model.Id"
-                                   class="form-control bg-light text-muted"
-                                   disabled />
+                        <input value="@Model.Id"
+                               class="form-control form-control-readonly"
+                               disabled />
 
-                        </div>
+                    </div>
 
-                        <div class="mb-3">
 
-                            <label asp-for="Email"
-                                   class="form-label">
-                                E-mail
-                            </label>
+                    <div class="student-form-group">
 
-                            <input asp-for="Email"
-                                   class="form-control bg-light text-muted"
-                                   disabled />
+                        <label asp-for="Email"
+                               class="form-label">
+                            E-mail
+                        </label>
 
-                        </div>
+                        <input asp-for="Email"
+                               class="form-control form-control-readonly"
+                               disabled />
 
-                        <div class="mb-3">
+                    </div>
 
-                            <label asp-for="BirthDate"
-                                   class="form-label">
-                                Birth Date
-                            </label>
+                </div>
 
-                            <input asp-for="BirthDate"
-                                   class="form-control" />
 
-                            <span asp-validation-for="BirthDate"
-                                  class="text-danger">
+                <div class="student-form-grid">
+
+                    <div class="student-form-group">
+
+                        <label asp-for="BirthDate"
+                               class="form-label">
+                            Birth Date
+                        </label>
+
+                        <input asp-for="BirthDate"
+                               class="form-control" />
+
+                        <span asp-validation-for="BirthDate"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <div class="student-form-group">
+
+                        <label asp-for="ClassId"
+                               class="form-label">
+                            Class
+                        </label>
+
+                        <select asp-for="ClassId"
+                                asp-items="ViewBag.ClassId"
+                                class="form-select">
+
+                            <option value="">
+                                Select a class
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="ClassId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="student-form-group student-form-full">
+
+                    <label asp-for="Address"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="Address"
+                           class="form-control" />
+
+                    <span asp-validation-for="Address"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <div class="student-photo-field">
+
+                    <div class="student-edit-photo-layout">
+
+                        <div class="student-current-photo">
+
+                            <span class="student-photo-section-label">
+                                Current Photo
                             </span>
 
-                        </div>
-
-                        <div class="mb-3">
-
-                            <label asp-for="Address"
-                                   class="form-label">
-                            </label>
-
-                            <input asp-for="Address"
-                                   class="form-control" />
-
-                            <span asp-validation-for="Address"
-                                  class="text-danger">
-                            </span>
+                            <img src="@ViewBag.StudentPhotoUrl"
+                                 alt="Student photo"
+                                 class="student-edit-photo" />
 
                         </div>
 
-                        <div class="mb-3">
 
-                            <label asp-for="ClassId"
-                                   class="form-label">
-                                Class
-                            </label>
+                        <div class="student-new-photo">
 
-                            <select asp-for="ClassId"
-                                    asp-items="ViewBag.ClassId"
-                                    class="form-select">
+                            <div class="student-photo-field-header">
 
-                                <option value="">
-                                    Select a class
-                                </option>
+                                <div class="student-photo-field-icon">
+                                    <i class="bi bi-image"></i>
+                                </div>
 
-                            </select>
+                                <div>
 
-                            <span asp-validation-for="ClassId"
-                                  class="text-danger">
-                            </span>
+                                    <label asp-for="StudentPhoto"
+                                           class="form-label">
+                                        New Student Photo
+                                    </label>
 
-                        </div>
+                                    <p>
+                                        Upload a new photo only if you want to replace the current one.
+                                    </p>
 
-                        <div class="mb-3">
+                                </div>
 
-                            <label asp-for="StudentPhoto"
-                                   class="form-label">
-                                New Student Photo
-                            </label>
+                            </div>
+
 
                             <input asp-for="StudentPhoto"
                                    type="file"
                                    class="form-control"
                                    accept="image/*" />
 
-                            <div class="form-text">
+                            <span class="student-photo-hint">
                                 Leave empty to keep the current photo.
-                            </div>
+                            </span>
 
                             <span asp-validation-for="StudentPhoto"
                                   class="text-danger">
@@ -140,35 +208,26 @@
 
                     </div>
 
-                    <div class="col-md-4 text-center">
-
-                        <label class="form-label">
-                            Current Photo
-                        </label>
-
-                        <div>
-                            <img src="@ViewBag.StudentPhotoUrl"
-                                 alt="Student photo"
-                                 class="img-thumbnail"
-                                 style="width: 200px;
-                            height: 200px;
-                            object-fit: cover;" />
-                        </div>
-
-                    </div>
-
                 </div>
 
-                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                <div class="student-form-actions">
 
                     <a asp-action="Index"
-                       class="btn btn-outline-secondary">
-                        Cancel
+                       class="academic-back-link">
+
+                        <i class="bi bi-arrow-left"></i>
+                        Back to Students
+
                     </a>
 
+
                     <button type="submit"
-                            class="btn btn-primary">
+                            class="academic-page-primary-action">
+
+                        <i class="bi bi-check-lg"></i>
                         Save Changes
+
                     </button>
 
                 </div>
@@ -176,9 +235,11 @@
             </form>
 
         </div>
+
     </div>
 
 </div>
+
 
 @section Scripts {
     @{

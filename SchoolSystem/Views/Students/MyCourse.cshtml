@@ -4,88 +4,107 @@
     ViewData["Title"] = "My Course";
 }
 
-<div class="container">
+<div class="academic-page">
 
-    <div class="mb-4">
-        <h2 class="mb-1">My Course</h2>
-        <p class="text-muted mb-0">
-            View your current course and subjects.
-        </p>
+    <div class="academic-page-header">
+        <div>
+            <span class="academic-page-eyebrow">
+                Academic Information
+            </span>
+
+            <h1>My Course</h1>
+
+            <p>
+                View your current course and subjects.
+            </p>
+        </div>
     </div>
 
 
-    <div class="card shadow-sm border-0 mb-4">
+    <div class="my-course-card">
 
-        <div class="card-body p-4">
+        <div class="my-course-header">
 
-            <div class="mb-4">
-                <div class="text-muted small mb-1">Course</div>
+            <div class="my-course-icon">
+                <i class="bi bi-mortarboard"></i>
+            </div>
 
-                <h4 class="mb-0">
+            <div>
+                <span>Course</span>
+
+                <h2>
                     @Model.CourseName
-                </h4>
+                </h2>
+            </div>
+
+        </div>
+
+
+        <div class="my-course-summary">
+
+            <div class="my-course-stat">
+
+                <div class="my-course-stat-icon blue">
+                    <i class="bi bi-door-open"></i>
+                </div>
+
+                <div>
+                    <span>Class</span>
+
+                    <strong>
+                        @Model.ClassName
+                    </strong>
+                </div>
+
             </div>
 
 
-            <div class="row g-3">
+            <div class="my-course-stat">
 
-                <div class="col-md-3">
-                    <div class="border rounded p-3 h-100">
-
-                        <div class="text-muted small mb-1">
-                            Class
-                        </div>
-
-                        <div class="fw-semibold">
-                            @Model.ClassName
-                        </div>
-
-                    </div>
+                <div class="my-course-stat-icon green">
+                    <i class="bi bi-calendar3"></i>
                 </div>
 
+                <div>
+                    <span>Academic Year</span>
 
-                <div class="col-md-3">
-                    <div class="border rounded p-3 h-100">
-
-                        <div class="text-muted small mb-1">
-                            Academic Year
-                        </div>
-
-                        <div class="fw-semibold">
-                            @Model.AcademicYear
-                        </div>
-
-                    </div>
+                    <strong>
+                        @Model.AcademicYear
+                    </strong>
                 </div>
 
+            </div>
 
-                <div class="col-md-3">
-                    <div class="border rounded p-3 h-100">
 
-                        <div class="text-muted small mb-1">
-                            Shift
-                        </div>
+            <div class="my-course-stat">
 
-                        <div class="fw-semibold">
-                            @Model.Shift
-                        </div>
-
-                    </div>
+                <div class="my-course-stat-icon orange">
+                    <i class="bi bi-clock"></i>
                 </div>
 
+                <div>
+                    <span>Shift</span>
 
-                <div class="col-md-3">
-                    <div class="border rounded p-3 h-100">
+                    <strong>
+                        @Model.Shift
+                    </strong>
+                </div>
 
-                        <div class="text-muted small mb-1">
-                            Weekly Workload
-                        </div>
+            </div>
 
-                        <div class="fw-semibold">
-                            @Model.TotalWeeklyHours h/week
-                        </div>
 
-                    </div>
+            <div class="my-course-stat">
+
+                <div class="my-course-stat-icon accent">
+                    <i class="bi bi-calendar-week"></i>
+                </div>
+
+                <div>
+                    <span>Weekly Workload</span>
+
+                    <strong>
+                        @Model.TotalWeeklyHours h/week
+                    </strong>
                 </div>
 
             </div>
@@ -95,60 +114,93 @@
     </div>
 
 
-    <div class="card shadow-sm border-0">
+    <div class="academic-card my-course-subjects">
 
-        <div class="card-body p-4">
+        <div class="academic-card-header">
 
-            <h5 class="mb-3">
-                Subjects
-            </h5>
+            <div>
+                <h2>Subjects</h2>
 
+                <p>
+                    Subjects currently assigned to your class.
+                </p>
+            </div>
 
-            @if (!Model.Subjects.Any())
-            {
-                <div class="alert alert-info mb-0">
-                    No subjects are assigned to your class.
-                </div>
-            }
-            else
-            {
-                <div class="table-responsive">
-
-                    <table class="table table-bordered align-middle mb-0">
-
-                        <thead class="table-light">
-                            <tr>
-                                <th>Subject</th>
-
-                                <th class="text-center" style="width: 180px;">
-                                    Weekly Hours
-                                </th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            @foreach (var subject in Model.Subjects)
-                            {
-                                <tr>
-                                    <td>
-                                        @subject.Name
-                                    </td>
-
-                                    <td class="text-center">
-                                        @subject.WeeklyHours h
-                                    </td>
-                                </tr>
-                            }
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-            }
+            <span class="academic-count">
+                @Model.Subjects.Count()
+                @(Model.Subjects.Count() == 1 ? "subject" : "subjects")
+            </span>
 
         </div>
+
+
+        @if (!Model.Subjects.Any())
+        {
+            <div class="academic-empty">
+
+                <div class="academic-empty-icon">
+                    <i class="bi bi-journal-x"></i>
+                </div>
+
+                <h3>No subjects assigned</h3>
+
+                <p>
+                    There are currently no subjects assigned to your class.
+                </p>
+
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+
+                <table class="table academic-table">
+
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+
+                            <th class="text-center">
+                                Weekly Hours
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var subject in Model.Subjects)
+                        {
+                            <tr>
+
+                                <td>
+                                    <div class="academic-item-name">
+
+                                        <div class="academic-item-icon">
+                                            <i class="bi bi-journal-text"></i>
+                                        </div>
+
+                                        <span>
+                                            @subject.Name
+                                        </span>
+
+                                    </div>
+                                </td>
+
+                                <td class="text-center">
+                                    <strong>
+                                        @subject.WeeklyHours h
+                                    </strong>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
 
     </div>
 

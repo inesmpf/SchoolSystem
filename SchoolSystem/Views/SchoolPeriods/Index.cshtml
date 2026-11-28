@@ -4,152 +4,163 @@
 
 @{
     ViewData["Title"] = "School Periods";
+
+    var periodCount = Model.Count();
 }
 
-<div class="container">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="academic-page">
+
+    <div class="academic-page-header">
 
         <div>
-            <h2 class="mb-1">School Periods</h2>
+            <span class="academic-page-eyebrow">
+                Assessment Management
+            </span>
 
-            <p class="text-muted mb-0">
-                Manage academic periods and control when grades can be modified
+            <h1>School Periods</h1>
+
+            <p>
+                Manage academic periods and control when grades can be modified.
             </p>
         </div>
 
-        <div class="d-flex gap-2">
 
-            <a asp-controller="Grades"
-               asp-action="Index"
-               class="btn btn-outline-secondary">
+        <a asp-action="Create"
+           class="academic-page-primary-action">
 
-                <i class="bi bi-arrow-left me-1"></i>
-                Back to Grades
+            <i class="bi bi-plus-lg"></i>
+            Add School Period
 
-            </a>
-
-            <a asp-action="Create"
-               class="btn btn-primary">
-
-                <i class="bi bi-plus-lg me-1"></i>
-                Add School Period
-
-            </a>
-
-        </div>
+        </a>
 
     </div>
 
 
-    <div class="alert alert-primary bg-primary-subtle border-primary-subtle d-flex align-items-start gap-3 mb-4">
+    <div class="school-period-info">
 
-        <i class="bi bi-info-circle-fill text-primary fs-5"></i>
+        <div class="school-period-info-icon">
+            <i class="bi bi-info-circle"></i>
+        </div>
 
         <div>
+            <h2>School period status</h2>
 
-            <div class="fw-semibold">
-                School period status
-            </div>
-
-            <div class="small">
-                Closing a school period prevents its grades from being
-                created, edited or deleted. Periods without grades can
-                also be edited or deleted if corrections are required.
-            </div>
-
+            <p>
+                Closing a school period prevents its grades from being created,
+                edited or deleted. Periods without grades can also be edited or
+                deleted if corrections are required.
+            </p>
         </div>
 
     </div>
 
 
-    <div class="card shadow-sm border-0">
+    @if (!Model.Any())
+    {
+        <div class="academic-card">
 
-        <div class="card-body p-3">
+            <div class="academic-empty">
 
-            @if (!Model.Any())
-            {
-                <div class="alert alert-info mb-0">
-
-                    <i class="bi bi-calendar-x me-1"></i>
-
-                    No school periods have been registered yet.
-
+                <div class="academic-empty-icon">
+                    <i class="bi bi-calendar-x"></i>
                 </div>
-            }
-            else
-            {
-                <div class="table-responsive">
 
-                    <table class="table table-hover table-bordered align-middle mb-0">
+                <h3>No school periods registered</h3>
 
-                        <thead class="table-light">
+                <p>
+                    No school periods have been registered yet.
+                </p>
 
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="academic-card">
+
+            <div class="academic-card-header">
+
+                <div>
+                    <h2>Academic periods</h2>
+
+                    <p>
+                        Current school terms and their grade-entry status.
+                    </p>
+                </div>
+
+                <span class="academic-count">
+                    @periodCount @(periodCount == 1 ? "period" : "periods")
+                </span>
+
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table academic-table">
+
+                    <thead>
+                        <tr>
+                            <th>Academic Year</th>
+                            <th>School Term</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        @foreach (var item in Model)
+                        {
                             <tr>
-                                <th>Academic Year</th>
-                                <th>School Term</th>
-                                <th>Status</th>
-                                <th class="text-end">Actions</th>
-                            </tr>
 
-                        </thead>
+                                <td class="fw-semibold">
+                                    @item.AcademicYear
+                                </td>
 
 
-                        <tbody>
+                                <td>
+                                    @item.Term.GetDisplayName()
+                                </td>
 
-                            @foreach (var item in Model)
-                            {
-                                <tr>
 
-                                    <td class="fw-semibold">
-                                        @item.AcademicYear
-                                    </td>
+                                <td>
 
-                                    <td>
-                                        @item.Term.GetDisplayName()
-                                    </td>
+                                    <span class="grade-period-badge @(item.IsClosed ? "closed" : "open")">
 
-                                    <td>
+                                        <i class="bi @(item.IsClosed ? "bi-lock-fill" : "bi-unlock-fill")"></i>
 
-                                        @if (item.IsClosed)
-                                        {
-                                            <span class="badge rounded-pill text-bg-secondary px-3 py-2">
+                                        @(item.IsClosed ? "Closed" : "Open")
 
-                                                <i class="bi bi-lock-fill me-1"></i>
-                                                Closed
+                                    </span>
 
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge rounded-pill text-bg-success px-3 py-2">
+                                </td>
 
-                                                <i class="bi bi-unlock-fill me-1"></i>
-                                                Open
 
-                                            </span>
-                                        }
+                                <td>
 
-                                    </td>
-
-                                    <td class="text-end text-nowrap">
+                                    <div class="academic-actions">
 
                                         @if (!item.HasGrades)
                                         {
                                             <a asp-action="Edit"
                                                asp-route-id="@item.Id"
-                                               class="btn btn-sm btn-outline-primary">
+                                               class="academic-action academic-action-edit">
 
-                                                <i class="bi bi-pencil me-1"></i>
+                                                <i class="bi bi-pencil"></i>
                                                 Edit
 
                                             </a>
 
+
                                             <a asp-action="Delete"
                                                asp-route-id="@item.Id"
-                                               class="btn btn-sm btn-outline-danger">
+                                               class="academic-action academic-action-delete">
 
-                                                <i class="bi bi-trash me-1"></i>
+                                                <i class="bi bi-trash"></i>
                                                 Delete
 
                                             </a>
@@ -164,9 +175,9 @@
                                                   class="d-inline">
 
                                                 <button type="submit"
-                                                        class="btn btn-sm btn-outline-success">
+                                                        class="academic-action school-period-reopen">
 
-                                                    <i class="bi bi-unlock me-1"></i>
+                                                    <i class="bi bi-unlock"></i>
                                                     Reopen
 
                                                 </button>
@@ -181,9 +192,9 @@
                                                   class="d-inline">
 
                                                 <button type="submit"
-                                                        class="btn btn-sm btn-outline-secondary">
+                                                        class="academic-action school-period-close">
 
-                                                    <i class="bi bi-lock me-1"></i>
+                                                    <i class="bi bi-lock"></i>
                                                     Close
 
                                                 </button>
@@ -191,19 +202,33 @@
                                             </form>
                                         }
 
-                                    </td>
+                                    </div>
 
-                                </tr>
-                            }
+                                </td>
 
-                        </tbody>
+                            </tr>
+                        }
 
-                    </table>
+                    </tbody>
 
-                </div>
-            }
+                </table>
+
+            </div>
 
         </div>
+    }
+
+
+    <div class="academic-details-actions">
+
+        <a asp-controller="Grades"
+           asp-action="Index"
+           class="academic-back-link">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Grades
+
+        </a>
 
     </div>
 

@@ -98,17 +98,23 @@
 
                     </div>
 
-                    <div class="d-flex justify-content-end gap-2 mt-4">
+                    <div class="manage-subjects-actions">
 
                         <a asp-controller="Classes"
                            asp-action="Index"
-                           class="btn btn-outline-secondary">
-                            Cancel
+                           class="academic-back-link">
+
+                            <i class="bi bi-arrow-left"></i>
+                            Back to Classes
+
                         </a>
 
                         <button type="submit"
-                                class="btn btn-primary">
+                                class="academic-page-primary-action">
+
+                            <i class="bi bi-check-lg"></i>
                             Save Changes
+
                         </button>
 
                     </div>
@@ -122,12 +128,15 @@
                 There are no subjects available for this course.
             </div>
 
-            <div class="d-flex justify-content-end">
+            <div class="manage-subjects-actions">
 
                 <a asp-controller="Classes"
                    asp-action="Index"
-                   class="btn btn-outline-secondary">
+                   class="academic-back-link">
+
+                    <i class="bi bi-arrow-left"></i>
                     Back to Classes
+
                 </a>
 
             </div>

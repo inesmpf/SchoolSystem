@@ -4,62 +4,80 @@
     ViewData["Title"] = "Edit Absence";
 }
 
-<div class="mb-4">
 
-    <h1 class="h3 mb-1">
-        Edit Absence
-    </h1>
+<div class="academic-page form-page">
 
-    <p class="text-muted mb-0">
-        Update the information for this absence.
-    </p>
+    <div class="academic-page-header">
 
-</div>
+        <div>
 
+            <span class="academic-page-eyebrow">
+                Attendance Management
+            </span>
 
-<div class="row">
+            <h1>Edit Absence</h1>
 
-    <div class="col-lg-7 col-xl-6">
+            <p>
+                Update the information for this absence.
+            </p>
 
-        <div class="card border-0 shadow-sm">
+        </div>
 
-            <div class="card-body p-4">
-
-                <form asp-action="Edit">
-
-                    <input type="hidden"
-                           asp-for="Id" />
+    </div>
 
 
-                    <div asp-validation-summary="ModelOnly"
-                         class="alert alert-danger"
-                         role="alert">
-                    </div>
+    <div class="form-card">
+
+        <div class="form-card-header">
+
+            <h2>Absence Information</h2>
+
+            <p>
+                Review and update the attendance record below.
+            </p>
+
+        </div>
 
 
-                    <partial name="_Absence"
-                             model="Model" />
+        <div class="form-card-body">
 
-                    <div class="d-flex justify-content-end gap-2 mt-4">
+            <form asp-action="Edit">
 
-                        <a asp-action="Index"
-                           class="btn btn-outline-secondary">
-                            Cancel
-                        </a>
+                <input type="hidden"
+                       asp-for="Id" />
 
-                        <button type="submit"
-                                class="btn btn-primary">
 
-                            <i class="bi bi-check-lg me-1"></i>
-                            Save Changes
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
 
-                        </button>
 
-                    </div>
+                <partial name="_Absence"
+                         model="Model" />
 
-                </form>
 
-            </div>
+                <div class="grade-form-actions">
+
+                    <a asp-action="Index"
+                       class="academic-back-link">
+
+                        <i class="bi bi-arrow-left"></i>
+                        Back to Absences
+
+                    </a>
+
+
+                    <button type="submit"
+                            class="academic-page-primary-action">
+
+                        <i class="bi bi-check-lg"></i>
+                        Save Changes
+
+                    </button>
+
+                </div>
+
+            </form>
 
         </div>
 
@@ -68,8 +86,7 @@
 </div>
 
 
-@section Scripts
-{
+@section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }

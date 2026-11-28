@@ -5,195 +5,168 @@
     ViewData["Title"] = "Delete Grade";
 }
 
-<div class="container">
 
-    <div class="mb-4">
-        <h2>Delete Grade</h2>
+<div class="academic-page">
 
-        <p class="text-muted mb-0">
-            Review the grade information before confirming its removal
-        </p>
+    <div class="academic-page-header">
+
+        <div>
+            <span class="academic-page-eyebrow">
+                Assessment Management
+            </span>
+
+            <h1>Delete Grade</h1>
+
+            <p>
+                Review the grade information before confirming its removal.
+            </p>
+        </div>
+
     </div>
 
 
-    <div class="card shadow-sm">
+    <div class="grade-delete-card">
 
-        <div class="card-body p-4">
+        <div class="grade-delete-warning">
 
-            <div class="alert alert-warning d-flex align-items-start gap-3 mb-4">
-
-                <i class="bi bi-exclamation-triangle-fill fs-4"></i>
-
-                <div>
-
-                    <div class="fw-semibold mb-1">
-                        Are you sure you want to delete this grade?
-                    </div>
-
-                    <div>
-                        This action cannot be undone.
-                    </div>
-
-                </div>
-
+            <div class="grade-delete-warning-icon">
+                <i class="bi bi-exclamation-triangle-fill"></i>
             </div>
 
+            <div>
+                <h2>Delete this grade?</h2>
 
-            <div class="d-flex justify-content-between align-items-start mb-4">
+                <p>
+                    This action cannot be undone.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="grade-details-header">
+
+            <div class="grade-details-student">
+
+                <div class="grade-details-icon danger">
+                    <i class="bi bi-bar-chart"></i>
+                </div>
 
                 <div>
-
-                    <h4 class="mb-1">
-                        @Model.Student.User.FullName
-                    </h4>
-
-                    <div class="text-muted">
+                    <span>
                         Student #@Model.Student.Id
-                    </div>
+                    </span>
 
-                </div>
+                    <h2>
+                        @Model.Student.User.FullName
+                    </h2>
 
-
-                <div class="text-end">
-
-                    <div class="text-muted small">
-                        Class
-                    </div>
-
-                    <div class="fw-semibold">
-                        @Model.ClassSubject.Class.Name
-                    </div>
-
+                    <small>
+                        @Model.ClassSubject.Subject.Name
+                    </small>
                 </div>
 
             </div>
 
 
-            <div class="mb-4">
+            <div class="grade-details-class">
+                <span>Class</span>
 
-                <div class="text-muted small mb-1">
-                    Subject
-                </div>
-
-                <div class="fw-semibold">
-                    @Model.ClassSubject.Subject.Name
-                </div>
-
+                <strong>
+                    @Model.ClassSubject.Class.Name
+                </strong>
             </div>
 
-
-            <hr class="my-4" />
-
-
-            <h5 class="mb-3">
-                Assessment Information
-            </h5>
+        </div>
 
 
-            <div class="row g-3">
+        <div class="grade-details-section">
 
-                <div class="col-md-4">
+            <div class="grade-summary-grid">
 
-                    <div class="border rounded p-3 h-100">
+                <div class="grade-summary-card grade-summary-score">
 
-                        <div class="text-muted small mb-2">
-                            Grade
-                        </div>
+                    <span>Grade</span>
 
-                        <div class="fs-3 fw-bold">
+                    <strong>
+                        @Model.Value.ToString("0.##")
+                    </strong>
 
-                            @Model.Value.ToString("0.##")
-
-                            <span class="fs-6 fw-normal text-muted">
-                                / 20
-                            </span>
-
-                        </div>
-
-                    </div>
+                    <small>/ 20</small>
 
                 </div>
 
 
-                <div class="col-md-4">
+                <div class="grade-summary-card">
 
-                    <div class="border rounded p-3 h-100">
+                    <span>Assessment Type</span>
 
-                        <div class="text-muted small mb-2">
-                            Assessment Type
-                        </div>
-
-                        <div class="fw-semibold">
-                            @Html.DisplayFor(model => model.Type)
-                        </div>
-
-                    </div>
+                    <strong>
+                        @Html.DisplayFor(model => model.Type)
+                    </strong>
 
                 </div>
 
 
-                <div class="col-md-4">
+                <div class="grade-summary-card">
 
-                    <div class="border rounded p-3 h-100">
+                    <span>School Period</span>
 
-                        <div class="text-muted small mb-2">
-                            School Period
-                        </div>
-
-                        <div class="fw-semibold">
-                            @Model.SchoolPeriod.AcademicYear
-                            -
-                            @Html.DisplayFor(model => model.SchoolPeriod.Term)
-                        </div>
-
-                    </div>
+                    <strong>
+                        @Model.SchoolPeriod.AcademicYear
+                        ·
+                        @Html.DisplayFor(model => model.SchoolPeriod.Term)
+                    </strong>
 
                 </div>
 
             </div>
 
+        </div>
 
-            <div class="mt-4">
 
-                <div class="text-muted small mb-2">
-                    Description
-                </div>
+        <div class="grade-description-section">
 
-                <div class="border rounded p-3">
-                    @(string.IsNullOrWhiteSpace(Model.Description)
-                        ? "No description provided."
-                        : Model.Description)
-                </div>
+            <span class="student-detail-label">
+                Description
+            </span>
 
+            <div class="grade-description">
+                @(string.IsNullOrWhiteSpace(Model.Description)
+                    ? "No description provided."
+                    : Model.Description)
             </div>
-
-
-            <form asp-action="Delete"
-                  asp-route-id="@Model.Id"
-                  method="post">
-
-                <div class="d-flex justify-content-end gap-2 mt-4">
-
-                    <a asp-action="Index"
-                       class="btn btn-outline-secondary">
-                        Cancel
-                    </a>
-
-                    <button type="submit"
-                            class="btn btn-danger">
-
-                        <i class="bi bi-trash me-1"></i>
-
-                        Delete Grade
-
-                    </button>
-
-                </div>
-
-            </form>
 
         </div>
 
     </div>
+
+
+    <form asp-action="Delete"
+          asp-route-id="@Model.Id"
+          method="post">
+
+        <div class="grade-details-actions">
+
+            <a asp-action="Index"
+               class="academic-back-link">
+
+                <i class="bi bi-arrow-left"></i>
+                Back to Grades
+
+            </a>
+
+
+            <button type="submit"
+                    class="grade-delete-button">
+
+                <i class="bi bi-trash"></i>
+                Delete Grade
+
+            </button>
+
+        </div>
+
+    </form>
 
 </div>

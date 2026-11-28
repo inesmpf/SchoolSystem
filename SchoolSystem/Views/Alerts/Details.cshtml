@@ -4,40 +4,66 @@
     ViewData["Title"] = "Alert Details";
 }
 
-<div class="page-header mb-4">
-    <div>
-        <h1>Alert Details</h1>
-        <p class="text-muted mb-0">
-            Platform issue report information.
-        </p>
+
+<div class="academic-page">
+
+    <div class="academic-page-header">
+
+        <div>
+
+            <span class="academic-page-eyebrow">
+                System Report
+            </span>
+
+            <h1>Alert Details</h1>
+
+            <p>
+                Review the information associated with this platform issue.
+            </p>
+
+        </div>
+
     </div>
-</div>
 
 
-<div class="card border-0 shadow-sm">
-    <div class="card-body p-4">
+    <div class="alert-details-card">
 
-        <div class="d-flex justify-content-between align-items-start mb-4">
+        <div class="alert-details-header">
 
-            <div>
-                <h4 class="mb-1">
-                    @Model.Title
-                </h4>
+            <div class="alert-details-heading">
 
-                <div class="text-muted">
-                    Reported on @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                <div class="alert-details-icon">
+                    <i class="bi bi-exclamation-triangle"></i>
                 </div>
+
+                <div>
+
+                    <span class="alert-details-type">
+                        Platform Alert
+                    </span>
+
+                    <h2>
+                        @Model.Title
+                    </h2>
+
+                    <span class="alert-details-date">
+                        Reported on @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                    </span>
+
+                </div>
+
             </div>
+
 
             @if (Model.IsResolved)
             {
-                <span class="badge bg-success">
+                <span class="alerts-status bg-success">
                     Resolved
                 </span>
             }
             else
             {
-                <span class="badge bg-warning text-dark">
+                <span class="alerts-status bg-warning">
                     Open
                 </span>
             }
@@ -47,78 +73,101 @@
 
         @if (User.IsInRole("Admin"))
         {
-            <div class="mb-4">
+            <div class="alert-details-meta">
 
-                <div class="text-muted small">
-                    Reported By
+                <div class="alert-details-meta-item">
+
+                    <span class="alert-details-label">
+                        Reported By
+                    </span>
+
+                    <strong>
+                        @Model.CreatedByUser.FullName
+                    </strong>
+
                 </div>
 
-                <div class="fw-semibold">
-                    @Model.CreatedByUser.FullName
+
+                @if (Model.IsResolved && Model.ResolvedAt.HasValue)
+                {
+                    <div class="alert-details-meta-item">
+
+                        <span class="alert-details-label">
+                            Resolved On
+                        </span>
+
+                        <strong>
+                            @Model.ResolvedAt.Value.ToString("dd/MM/yyyy HH:mm")
+                        </strong>
+
+                    </div>
+                }
+
+            </div>
+        }
+        else if (Model.IsResolved && Model.ResolvedAt.HasValue)
+        {
+            <div class="alert-details-meta">
+
+                <div class="alert-details-meta-item">
+
+                    <span class="alert-details-label">
+                        Resolved On
+                    </span>
+
+                    <strong>
+                        @Model.ResolvedAt.Value.ToString("dd/MM/yyyy HH:mm")
+                    </strong>
+
                 </div>
 
             </div>
         }
 
 
-        <hr />
+        <div class="alert-details-message-section">
 
-
-        <div class="mt-4">
-
-            <div class="fw-semibold mb-2">
+            <span class="alert-details-label">
                 Message
-            </div>
+            </span>
 
-            <div class="border rounded p-3 bg-light"
-                 style="white-space: pre-wrap;">
+            <div class="alert-details-message">
                 @Model.Message
             </div>
 
         </div>
 
+    </div>
 
-        @if (Model.IsResolved && Model.ResolvedAt.HasValue)
+
+    <div class="alert-details-actions">
+
+        <a asp-action="Index"
+           class="academic-back-link">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Alerts
+
+        </a>
+
+
+        @if (User.IsInRole("Admin") && !Model.IsResolved)
         {
-            <div class="mt-4">
+            <form asp-action="Resolve"
+                  asp-route-id="@Model.Id"
+                  method="post">
 
-                <div class="text-muted small">
-                    Resolved On
-                </div>
+                <button type="submit"
+                        class="alert-resolve-button">
 
-                <div>
-                    @Model.ResolvedAt.Value.ToString("dd/MM/yyyy HH:mm")
-                </div>
+                    <i class="bi bi-check-lg"></i>
+                    Mark as Resolved
 
-            </div>
+                </button>
+
+            </form>
         }
 
-
-        <div class="d-flex justify-content-end gap-2 mt-4">
-
-            <a asp-action="Index"
-               class="btn btn-outline-secondary">
-                Back
-            </a>
-
-            @if (User.IsInRole("Admin") && !Model.IsResolved)
-            {
-                <form asp-action="Resolve"
-                      asp-route-id="@Model.Id"
-                      method="post">
-
-                    <button type="submit"
-                            class="btn btn-success">
-
-                        <i class="bi bi-check-lg me-1"></i>
-                        Mark as Resolved
-
-                    </button>
-
-                </form>
-            }
-
-        </div>
-
     </div>
+
 </div>

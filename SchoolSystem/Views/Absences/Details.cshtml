@@ -5,153 +5,142 @@
 }
 
 
-<div class="mb-4">
+<div class="academic-page">
 
-    <h1 class="h3 mb-1">
-        Absence Details
-    </h1>
+    <div class="academic-page-header">
 
-    <p class="text-muted mb-0">
-        View the information registered for this absence.
-    </p>
+        <div>
 
-</div>
+            <span class="academic-page-eyebrow">
+                Attendance Record
+            </span>
+
+            <h1>Absence Details</h1>
+
+            <p>
+                Review the information registered for this absence.
+            </p>
+
+        </div>
+
+    </div>
 
 
-<div class="row">
+    <div class="absence-details-card">
 
-    <div class="col-lg-7 col-xl-6">
+        <div class="absence-details-header">
 
-        <div class="card border-0 shadow-sm">
+            <div class="absence-student">
 
-            <div class="card-body p-4">
+                <div class="absence-student-icon">
+                    <i class="bi bi-person"></i>
+                </div>
 
-                <div class="mb-4">
 
-                    <div class="text-muted small mb-1">
+                <div>
+
+                    <span>
                         Student
-                    </div>
+                    </span>
 
-                    <div class="fw-semibold">
+                    <h2>
                         @Model.Student.User.FullName
-                    </div>
+                    </h2>
 
-                </div>
-
-
-                <div class="row g-3 mb-4">
-
-                    <div class="col-md-6">
-
-                        <div class="border rounded p-3 h-100">
-
-                            <div class="text-muted small mb-1">
-                                Class
-                            </div>
-
-                            <div class="fw-semibold">
-                                @Model.ClassSubject.Class.Name
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="col-md-6">
-
-                        <div class="border rounded p-3 h-100">
-
-                            <div class="text-muted small mb-1">
-                                Subject
-                            </div>
-
-                            <div class="fw-semibold">
-                                @Model.ClassSubject.Subject.Name
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <hr class="my-4" />
-
-
-                <div class="mb-3">
-
-                    <h6 class="mb-1">
-                        Absence Details
-                    </h6>
-
-                    <p class="text-muted small mb-0">
-                        Date and number of missed hours.
-                    </p>
-
-                </div>
-
-
-                <div class="row g-3">
-
-                    <div class="col-md-6">
-
-                        <div class="border rounded p-3 h-100">
-
-                            <div class="text-muted small mb-1">
-                                Date
-                            </div>
-
-                            <div class="fw-semibold">
-                                @Model.Date.ToString("dd/MM/yyyy")
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="col-md-6">
-
-                        <div class="border rounded p-3 h-100">
-
-                            <div class="text-muted small mb-1">
-                                Hours
-                            </div>
-
-                            <div class="fw-semibold">
-                                @Model.Hours h
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <div class="d-flex justify-content-end gap-2 mt-4">
-
-                    <a asp-action="Index"
-                       class="btn btn-outline-secondary">
-                        Back
-                    </a>
-
-                    <a asp-action="Edit"
-                       asp-route-id="@Model.Id"
-                       class="btn btn-primary">
-
-                        <i class="bi bi-pencil me-1"></i>
-                        Edit
-
-                    </a>
+                    <small>
+                        @Model.ClassSubject.Class.Name
+                        ·
+                        @Model.ClassSubject.Subject.Name
+                    </small>
 
                 </div>
 
             </div>
 
         </div>
+
+
+        <div class="absence-details-body">
+
+            <div class="absence-details-grid">
+
+                <div class="absence-detail-item">
+
+                    <span>
+                        Class
+                    </span>
+
+                    <strong>
+                        @Model.ClassSubject.Class.Name
+                    </strong>
+
+                </div>
+
+
+                <div class="absence-detail-item">
+
+                    <span>
+                        Subject
+                    </span>
+
+                    <strong>
+                        @Model.ClassSubject.Subject.Name
+                    </strong>
+
+                </div>
+
+
+                <div class="absence-detail-item">
+
+                    <span>
+                        Date
+                    </span>
+
+                    <strong>
+                        @Model.Date.ToString("dd/MM/yyyy")
+                    </strong>
+
+                </div>
+
+
+                <div class="absence-detail-item highlight">
+
+                    <span>
+                        Missed Hours
+                    </span>
+
+                    <strong>
+                        @Model.Hours h
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="grade-details-actions">
+
+        <a asp-action="Index"
+           class="academic-back-link">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Absences
+
+        </a>
+
+
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="academic-page-primary-action">
+
+            <i class="bi bi-pencil"></i>
+            Edit Absence
+
+        </a>
 
     </div>
 

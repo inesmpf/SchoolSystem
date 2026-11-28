@@ -2,61 +2,78 @@
 
 @{
     ViewData["Title"] = "Subjects";
+    var subjectCount = Model.Count();
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="academic-page">
 
-    <div>
-        <h1 class="h3 mb-1">Subjects</h1>
+    <div class="academic-page-header">
 
-        <p class="text-muted mb-0">
-            View the subjects available in the school.
-        </p>
+        <div>
+            <span class="academic-page-eyebrow">
+                Academic Offer
+            </span>
+
+            <h1>Subjects</h1>
+
+            <p>
+                Explore the subjects available at Leonor de Avis Secondary School.
+            </p>
+        </div>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create"
+               class="btn btn-primary academic-page-primary-action">
+
+                <i class="bi bi-plus-lg"></i>
+                Add Subject
+
+            </a>
+        }
+
     </div>
 
 
-    @if (User.IsInRole("Admin"))
-    {
-        <a asp-action="Create"
-           class="btn btn-primary">
+    <div class="academic-card">
 
-            <i class="bi bi-plus-lg me-1"></i>
-            Add Subject
+        <div class="academic-card-header">
 
-        </a>
-    }
+            <div>
+                <h2>Available subjects</h2>
+                <p>Subjects currently included in the school's academic offer.</p>
+            </div>
 
-</div>
+            <span class="academic-count">
+                @subjectCount @(subjectCount == 1 ? "subject" : "subjects")
+            </span>
 
+        </div>
 
-<div class="card border-0 shadow-sm">
-
-    <div class="card-body p-0">
 
         @if (Model.Any())
         {
             <div class="table-responsive">
 
-                <table class="table table-hover align-middle mb-0">
+                <table class="table academic-table">
 
-                    <thead class="table-light">
-
+                    <thead>
                         <tr>
-                            <th class="ps-4">
-                                @Html.DisplayNameFor(model => model.Name)
+                            <th>Subject</th>
+
+                            <th>
+                                Weekly Hours
                             </th>
 
                             <th>
-                                @Html.DisplayNameFor(model => model.WeeklyHours)
+                                Total Hours
                             </th>
 
-                            <th class="text-end pe-4">
+                            <th class="text-end">
                                 Actions
                             </th>
                         </tr>
-
                     </thead>
-
 
                     <tbody>
 
@@ -64,46 +81,63 @@
                         {
                             <tr>
 
-                                <td class="ps-4 fw-semibold">
-                                    @Html.DisplayFor(modelItem => item.Name)
+                                <td>
+                                    <div class="academic-item-name">
+
+                                        <div class="academic-item-icon">
+                                            <i class="bi bi-journal-bookmark"></i>
+                                        </div>
+
+                                        <span>
+                                            @item.Name
+                                        </span>
+
+                                    </div>
                                 </td>
 
                                 <td>
-                                    @item.WeeklyHours
+                                    @item.WeeklyHours h
+                                </td>
+                                <td>
+                                    @item.TotalHours h
                                 </td>
 
-                                <td class="text-end pe-4">
+                                <td>
 
-                                    <a asp-action="Details"
-                                       asp-route-id="@item.Id"
-                                       class="btn btn-sm btn-outline-secondary">
+                                    <div class="academic-actions">
 
-                                        <i class="bi bi-eye"></i>
-                                        Details
-
-                                    </a>
-
-
-                                    @if (User.IsInRole("Admin"))
-                                    {
-                                        <a asp-action="Edit"
+                                        <a asp-action="Details"
                                            asp-route-id="@item.Id"
-                                           class="btn btn-sm btn-outline-primary ms-1">
+                                           class="academic-action academic-action-details">
 
-                                            <i class="bi bi-pencil"></i>
-                                            Edit
+                                            <i class="bi bi-eye"></i>
+                                            Details
 
                                         </a>
 
-                                        <a asp-action="Delete"
-                                           asp-route-id="@item.Id"
-                                           class="btn btn-sm btn-outline-danger ms-1">
 
-                                            <i class="bi bi-trash"></i>
-                                            Delete
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.Id"
+                                               class="academic-action academic-action-edit">
 
-                                        </a>
-                                    }
+                                                <i class="bi bi-pencil"></i>
+                                                Edit
+
+                                            </a>
+
+                                            <a asp-action="Delete"
+                                               asp-route-id="@item.Id"
+                                               class="academic-action academic-action-delete">
+
+                                                <i class="bi bi-trash"></i>
+                                                Delete
+
+                                            </a>
+                                        }
+
+                                    </div>
 
                                 </td>
 
@@ -118,18 +152,17 @@
         }
         else
         {
-            <div class="text-center py-5">
+            <div class="academic-empty">
 
-                <i class="bi bi-journal-bookmark fs-1 text-muted"></i>
+                <div class="academic-empty-icon">
+                    <i class="bi bi-journal-bookmark"></i>
+                </div>
 
-                <h5 class="mt-3">
-                    No subjects available
-                </h5>
+                <h3>No subjects available</h3>
 
-                <p class="text-muted mb-0">
+                <p>
                     There are currently no subjects available.
                 </p>
-
 
                 @if (User.IsInRole("Admin"))
                 {

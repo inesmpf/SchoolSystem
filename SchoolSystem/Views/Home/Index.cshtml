@@ -12,31 +12,35 @@
     <div class="public-home">
 
 
-        <section class="public-hero">
+        <section class="school-hero">
 
-            <div class="public-hero-content">
+            <img src="~/images/school/pavilhoes-d-carlos.jpg"
+                 asp-append-version="true"
+                 alt="Pavilions at Parque D. Carlos I in Caldas da Rainha"
+                 class="school-hero-image" />
 
-                <span class="public-hero-badge">
-                    <i class="bi bi-mortarboard-fill"></i>
-                    Academic Management Platform
+            <div class="school-hero-overlay"></div>
+
+            <div class="school-hero-content">
+
+                <span class="school-hero-eyebrow">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    Caldas da Rainha · Portugal
                 </span>
 
-
                 <h1>
-                    Your education,
-                    <span>connected.</span>
+                    Leonor de Avis
+                    <span>Secondary School</span>
                 </h1>
 
-
                 <p>
-                    A simple and organised platform to access courses,
-                    subjects, classes and academic information.
+                    A school community dedicated to learning, growth and opportunity
+                    in the heart of Caldas da Rainha.
                 </p>
 
+                <div class="school-hero-actions">
 
-                <div class="public-hero-actions">
-
-                    <a class="btn btn-primary public-hero-primary"
+                    <a class="btn school-hero-primary"
                        asp-controller="Account"
                        asp-action="Login">
 
@@ -45,82 +49,18 @@
 
                     </a>
 
-                    <span class="public-hero-note">
-                        Students · Employees · Administrators
-                    </span>
+                    <a href="#school-information"
+                       class="school-hero-secondary">
+
+                        Explore the school
+                        <i class="bi bi-arrow-down"></i>
+
+                    </a>
 
                 </div>
 
-            </div>
-
-
-            <div class="public-hero-visual">
-
-                <div class="hero-visual-card hero-main-card">
-
-                    <div class="hero-card-header">
-
-                        <div class="hero-card-icon">
-                            <i class="bi bi-mortarboard-fill"></i>
-                        </div>
-
-                        <div>
-                            <strong>SchoolSystem</strong>
-                            <span>Academic Overview</span>
-                        </div>
-
-                    </div>
-
-
-                    <div class="hero-stat-row">
-
-                        <div class="hero-stat">
-                            <i class="bi bi-book"></i>
-                            <span>Courses</span>
-                        </div>
-
-                        <div class="hero-stat">
-                            <i class="bi bi-journal-bookmark"></i>
-                            <span>Subjects</span>
-                        </div>
-
-                    </div>
-
-
-                    <div class="hero-stat-row">
-
-                        <div class="hero-stat">
-                            <i class="bi bi-people"></i>
-                            <span>Classes</span>
-                        </div>
-
-                        <div class="hero-stat">
-                            <i class="bi bi-graph-up-arrow"></i>
-                            <span>Progress</span>
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <div class="hero-floating-card hero-floating-top">
-                    <i class="bi bi-check-circle-fill"></i>
-
-                    <div>
-                        <strong>Stay organised</strong>
-                        <span>Everything in one place</span>
-                    </div>
-                </div>
-
-
-                <div class="hero-floating-card hero-floating-bottom">
-                    <i class="bi bi-person-check-fill"></i>
-
-                    <div>
-                        <strong>Role based</strong>
-                        <span>Your information, your access</span>
-                    </div>
+                <div class="school-hero-audience">
+                    Students · Employees · Administrators
                 </div>
 
             </div>
@@ -128,17 +68,18 @@
         </section>
 
 
-        <section class="public-features">
+        <section class="public-features"
+                 id="school-information">
 
             <div class="public-section-heading">
 
-                <span>Explore SchoolSystem</span>
+                <span>Explore Leonor de Avis</span>
 
-                <h2>Everything you need for school life</h2>
+                <h2>Discover our academic community</h2>
 
                 <p>
-                    Public academic information will be available directly
-                    from the platform.
+                    Explore the courses, subjects and classes that shape academic life
+                    at Leonor de Avis Secondary School.
                 </p>
 
             </div>
@@ -147,7 +88,9 @@
             <div class="public-feature-grid">
 
 
-                <div class="public-feature-card">
+                <a asp-controller="Courses"
+                   asp-action="Index"
+                   class="public-feature-card">
 
                     <div class="public-feature-icon blue">
                         <i class="bi bi-mortarboard-fill"></i>
@@ -159,14 +102,17 @@
                         Discover the courses available through the school.
                     </p>
 
-                    <span class="public-feature-status">
-                        Available soon
+                    <span class="public-feature-link">
+                        View courses
+                        <i class="bi bi-arrow-right"></i>
                     </span>
 
-                </div>
+                </a>
 
 
-                <div class="public-feature-card">
+                <a asp-controller="Subjects"
+                   asp-action="Index"
+                   class="public-feature-card">
 
                     <div class="public-feature-icon green">
                         <i class="bi bi-journal-bookmark-fill"></i>
@@ -178,14 +124,17 @@
                         Explore the subjects that form each academic programme.
                     </p>
 
-                    <span class="public-feature-status">
-                        Available soon
+                    <span class="public-feature-link">
+                        View subjects
+                        <i class="bi bi-arrow-right"></i>
                     </span>
 
-                </div>
+                </a>
 
 
-                <div class="public-feature-card">
+                <a asp-controller="Classes"
+                   asp-action="Index"
+                   class="public-feature-card">
 
                     <div class="public-feature-icon orange">
                         <i class="bi bi-door-open-fill"></i>
@@ -197,17 +146,17 @@
                         View classes and their associated academic information.
                     </p>
 
-                    <span class="public-feature-status">
-                        Available soon
+                    <span class="public-feature-link">
+                        View classes
+                        <i class="bi bi-arrow-right"></i>
                     </span>
 
-                </div>
+                </a>
 
 
             </div>
 
         </section>
-
     </div>
 }
 
@@ -241,7 +190,7 @@ else
 
     @if (User.IsInRole("Admin"))
     {
-        <div class="dashboard-grid">
+        <div class="dashboard-grid dashboard-grid-admin">
 
             <a asp-controller="Users"
                asp-action="Index"
@@ -313,7 +262,7 @@ else
         </div>
 
 
-        <div class="dashboard-section mt-4">
+        <div class="dashboard-section dashboard-section-alerts mt-4">
 
             <div class="dashboard-section-header">
 
@@ -399,7 +348,7 @@ else
         </div>
 
 
-        <div class="dashboard-section mt-4">
+        <div class="dashboard-section dashboard-section-actions mt-4">
 
             <div class="dashboard-section-header">
 
@@ -488,7 +437,7 @@ else
 
     @if (User.IsInRole("Employee"))
     {
-        <div class="dashboard-grid">
+        <div class="dashboard-grid dashboard-grid-employee">
 
             <a asp-controller="Classes"
                asp-action="Index"
@@ -560,7 +509,7 @@ else
         </div>
 
 
-        <div class="dashboard-section mt-4">
+        <div class="dashboard-section dashboard-section-employee-actions mt-4">
 
             <div class="dashboard-section-header">
 
@@ -672,7 +621,7 @@ else
         }
         else
         {
-            <div class="dashboard-grid">
+            <div class="dashboard-grid dashboard-grid-student">
 
                 <a asp-controller="Students"
                    asp-action="MyCourse"
@@ -786,7 +735,7 @@ else
             </div>
 
 
-            <div class="dashboard-section mt-4">
+            <div class="dashboard-section dashboard-section-student-enrollment mt-4">
 
                 <div class="dashboard-section-header">
 

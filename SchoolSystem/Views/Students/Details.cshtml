@@ -7,193 +7,238 @@
         .FirstOrDefault(e => e.IsActive);
 }
 
-<div class="container py-4">
 
-    <div class="mb-4">
-        <h2>Student Details</h2>
+<div class="academic-page">
 
-        <p class="text-muted mb-0">
-            Review the student's information
-        </p>
+    <div class="academic-page-header">
+
+        <div>
+            <span class="academic-page-eyebrow">
+                Student Information
+            </span>
+
+            <h1>Student Details</h1>
+
+            <p>
+                Review the student's personal and academic information.
+            </p>
+        </div>
+
     </div>
 
-    <div class="card">
-        <div class="card-body p-4">
 
-            <div class="row align-items-center">
+    <div class="student-details-card">
 
-                <div class="col-md-8">
+        <div class="student-details-header">
 
-                    <dl class="row mb-0">
+            <div class="student-details-identity">
 
-                        <dt class="col-sm-4">
-                            Student Number
-                        </dt>
+                <img src="@ViewBag.StudentPhotoUrl"
+                     alt="Student photo"
+                     class="student-details-photo" />
 
-                        <dd class="col-sm-8">
-                            @Model.Id
-                        </dd>
+                <div>
 
+                    <span class="student-details-type">
+                        Student #@Model.Id
+                    </span>
 
-                        <dt class="col-sm-4">
-                            Name
-                        </dt>
+                    <h2>
+                        @Model.User.FirstName @Model.User.LastName
+                    </h2>
 
-                        <dd class="col-sm-8">
-                            @Model.User.FirstName @Model.User.LastName
-                        </dd>
-
-
-                        <dt class="col-sm-4">
-                            Email
-                        </dt>
-
-                        <dd class="col-sm-8">
-                            @Model.User.Email
-                        </dd>
-
-
-                        <dt class="col-sm-4">
-                            Phone Number
-                        </dt>
-
-                        <dd class="col-sm-8">
-
-                            @if (!string.IsNullOrEmpty(Model.User.PhoneNumber))
-                            {
-                                @Model.User.PhoneNumber
-                            }
-                            else
-                            {
-                                <span class="text-muted">
-                                    Not provided
-                                </span>
-                            }
-
-                        </dd>
-
-
-                        <dt class="col-sm-4">
-                            Birth Date
-                        </dt>
-
-                        <dd class="col-sm-8">
-                            @Model.BirthDate.ToString("dd/MM/yyyy")
-                        </dd>
-
-
-                        <dt class="col-sm-4">
-                            Address
-                        </dt>
-
-                        <dd class="col-sm-8">
-                            @Model.Address
-                        </dd>
-
-
-                        <dt class="col-sm-4">
-                            Status
-                        </dt>
-
-                        <dd class="col-sm-8">
-
-                            @if (Model.IsActive)
-                            {
-                                <span class="badge bg-success">
-                                    Active
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">
-                                    Inactive
-                                </span>
-                            }
-
-                        </dd>
-
-
-                        @if (Model.IsActive)
-                        {
-                            <dt class="col-sm-4">
-                                Class
-                            </dt>
-
-                            <dd class="col-sm-8">
-
-                                @if (activeEnrollment != null)
-                                {
-                                    <span>
-                                        @activeEnrollment.Class.Name
-                                        (@activeEnrollment.Class.AcademicYear)
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="text-muted">
-                                        No active class
-                                    </span>
-                                }
-
-                            </dd>
-                        }
-                        else
-                        {
-                            <dt class="col-sm-4">
-                                Previous Classes
-                            </dt>
-
-                            <dd class="col-sm-8">
-
-                                @if (Model.Enrollments.Any())
-                                {
-                                    @foreach (var enrollment in Model.Enrollments
-                                        .OrderByDescending(e => e.Class.AcademicYear))
-                                    {
-                                        <div>
-                                            @enrollment.Class.Name
-                                            (@enrollment.Class.AcademicYear)
-                                        </div>
-                                    }
-                                }
-                                else
-                                {
-                                    <span class="text-muted">
-                                        No enrollment history
-                                    </span>
-                                }
-
-                            </dd>
-                        }
-
-                    </dl>
-
-                </div>
-
-
-                <div class="col-md-4 text-center text-md-end">
-
-                    <img src="@ViewBag.StudentPhotoUrl"
-                         alt="Student photo"
-                         class="img-thumbnail"
-                         style="width: 220px;
-                    height: 220px;
-                    object-fit: cover;" />
+                    <span class="student-details-email">
+                        @Model.User.Email
+                    </span>
 
                 </div>
 
             </div>
 
+
+            @if (Model.IsActive)
+            {
+                <span class="student-status-badge active">
+                    Active
+                </span>
+            }
+            else
+            {
+                <span class="student-status-badge inactive">
+                    Inactive
+                </span>
+            }
+
         </div>
+
+
+        <div class="student-details-body">
+
+            <div class="student-details-grid">
+
+                <div class="student-detail-item">
+                    <span class="student-detail-label">
+                        Email
+                    </span>
+
+                    <strong>
+                        @Model.User.Email
+                    </strong>
+                </div>
+
+
+                <div class="student-detail-item">
+                    <span class="student-detail-label">
+                        Phone Number
+                    </span>
+
+                    @if (!string.IsNullOrEmpty(Model.User.PhoneNumber))
+                    {
+                        <strong>
+                            @Model.User.PhoneNumber
+                        </strong>
+                    }
+                    else
+                    {
+                        <span class="student-detail-empty">
+                            Not provided
+                        </span>
+                    }
+                </div>
+
+
+                <div class="student-detail-item">
+                    <span class="student-detail-label">
+                        Birth Date
+                    </span>
+
+                    <strong>
+                        @Model.BirthDate.ToString("dd/MM/yyyy")
+                    </strong>
+                </div>
+
+
+                <div class="student-detail-item">
+                    <span class="student-detail-label">
+                        Address
+                    </span>
+
+                    <strong>
+                        @Model.Address
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="student-details-section">
+
+            <div class="student-details-section-header">
+
+                <div>
+                    <h3>Academic Information</h3>
+
+                    <p>
+                        Current and previous enrollment information.
+                    </p>
+                </div>
+
+            </div>
+
+
+            @if (Model.IsActive)
+            {
+                <div class="student-details-grid">
+
+                    <div class="student-detail-item">
+                        <span class="student-detail-label">
+                            Class
+                        </span>
+
+                        @if (activeEnrollment != null)
+                        {
+                            <strong>
+                                @activeEnrollment.Class.Name
+                            </strong>
+                        }
+                        else
+                        {
+                            <span class="student-detail-empty">
+                                No active class
+                            </span>
+                        }
+                    </div>
+
+
+                    <div class="student-detail-item">
+                        <span class="student-detail-label">
+                            Academic Year
+                        </span>
+
+                        @if (activeEnrollment != null)
+                        {
+                            <strong>
+                                @activeEnrollment.Class.AcademicYear
+                            </strong>
+                        }
+                        else
+                        {
+                            <span class="student-detail-empty">
+                                —
+                            </span>
+                        }
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <div class="student-history">
+
+                    @if (Model.Enrollments.Any())
+                    {
+                        @foreach (var enrollment in Model.Enrollments
+                            .OrderByDescending(e => e.Class.AcademicYear))
+                        {
+                            <div class="student-history-item">
+
+                                <div>
+                                    <strong>
+                                        @enrollment.Class.Name
+                                    </strong>
+
+                                    <span>
+                                        @enrollment.Class.AcademicYear
+                                    </span>
+                                </div>
+
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <span class="student-detail-empty">
+                            No enrollment history
+                        </span>
+                    }
+
+                </div>
+            }
+
+        </div>
+
     </div>
 
 
-    <div class="d-flex justify-content-end gap-2 mt-3">
+    <div class="student-details-actions">
 
         <a asp-action="Index"
            asp-route-status="@(Model.IsActive ? "active" : "inactive")"
-           class="btn btn-outline-secondary">
+           class="academic-back-link">
 
+            <i class="bi bi-arrow-left"></i>
             Back to Students
 
         </a>
@@ -203,9 +248,9 @@
         {
             <a asp-action="Edit"
                asp-route-id="@Model.Id"
-               class="btn btn-primary">
+               class="academic-page-primary-action">
 
-                <i class="bi bi-pencil me-1"></i>
+                <i class="bi bi-pencil"></i>
                 Edit Student
 
             </a>
@@ -214,9 +259,9 @@
         {
             <a asp-action="Reactivate"
                asp-route-id="@Model.Id"
-               class="btn btn-success">
+               class="student-reactivate-button">
 
-                <i class="bi bi-person-check me-1"></i>
+                <i class="bi bi-person-check"></i>
                 Reactivate Student
 
             </a>

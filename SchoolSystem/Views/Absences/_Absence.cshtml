@@ -1,101 +1,102 @@
 ﻿@model SchoolSystem.Models.AbsenceEntryViewModel
 
 
-<div class="mb-3">
+<div class="absence-context-grid">
 
-    <label asp-for="ClassId"
-           class="form-label fw-semibold">
-    </label>
+    <div class="grade-form-group absence-class-field">
 
-    <select asp-for="ClassId"
-            asp-items="Model.Classes"
-            class="form-select"
-            id="classSelect">
+        <label asp-for="ClassId"
+               class="form-label">
+        </label>
 
-        <option value="">
-            Select a class
-        </option>
+        <select asp-for="ClassId"
+                asp-items="Model.Classes"
+                class="form-select"
+                id="classSelect">
 
-    </select>
+            <option value="">
+                Select a class
+            </option>
 
-    <span asp-validation-for="ClassId"
-          class="text-danger">
-    </span>
+        </select>
 
-</div>
+        <span asp-validation-for="ClassId"
+              class="text-danger">
+        </span>
 
-
-<div class="mb-3">
-
-    <label asp-for="ClassSubjectId"
-           class="form-label fw-semibold">
-    </label>
-
-    <select asp-for="ClassSubjectId"
-            asp-items="Model.Subjects"
-            class="form-select"
-            id="subjectSelect"
-            disabled="@(!Model.ClassId.HasValue ? "disabled" : null)">
-
-        <option value="">
-            Select a subject
-        </option>
-
-    </select>
-
-    <span asp-validation-for="ClassSubjectId"
-          class="text-danger">
-    </span>
-
-</div>
+    </div>
 
 
-<div class="mb-3">
+    <div class="grade-form-group">
 
-    <label asp-for="StudentId"
-           class="form-label fw-semibold">
-    </label>
+        <label asp-for="ClassSubjectId"
+               class="form-label">
+            Subject
+        </label>
 
-    <select asp-for="StudentId"
-            asp-items="Model.Students"
-            class="form-select"
-            id="studentSelect"
-            disabled="@(!Model.ClassId.HasValue ? "disabled" : null)">
+        <select asp-for="ClassSubjectId"
+                asp-items="Model.Subjects"
+                class="form-select"
+                id="subjectSelect"
+                disabled="@(!Model.ClassId.HasValue ? "disabled" : null)">
 
-        <option value="">
-            Select a student
-        </option>
+            <option value="">
+                Select a subject
+            </option>
 
-    </select>
+        </select>
 
-    <span asp-validation-for="StudentId"
-          class="text-danger">
-    </span>
+        <span asp-validation-for="ClassSubjectId"
+              class="text-danger">
+        </span>
 
-</div>
-
-
-<hr class="my-4" />
+    </div>
 
 
-<div class="mb-3">
+    <div class="grade-form-group">
 
-    <h6 class="mb-1">
-        Absence Details
-    </h6>
+        <label asp-for="StudentId"
+               class="form-label">
+            Student
+        </label>
 
-    <p class="text-muted small mb-0">
-        Specify when the absence occurred and how many hours were missed.
-    </p>
+        <select asp-for="StudentId"
+                asp-items="Model.Students"
+                class="form-select"
+                id="studentSelect"
+                disabled="@(!Model.ClassId.HasValue ? "disabled" : null)">
+
+            <option value="">
+                Select a student
+            </option>
+
+        </select>
+
+        <span asp-validation-for="StudentId"
+              class="text-danger">
+        </span>
+
+    </div>
 
 </div>
 
 
-<div class="row">
+<div class="absence-form-section">
 
-    <div class="col-md-6">
+    <div class="grade-form-section-heading">
 
-        <div class="mb-3">
+        <h3>Absence Details</h3>
+
+        <p>
+            Specify when the absence occurred and how many hours were missed.
+        </p>
+
+    </div>
+
+
+    <div class="absence-details-form-grid">
+
+        <div class="grade-form-group">
 
             <label asp-for="Date"
                    class="form-label">
@@ -110,12 +111,8 @@
 
         </div>
 
-    </div>
 
-
-    <div class="col-md-6">
-
-        <div class="mb-3">
+        <div class="grade-form-group">
 
             <label asp-for="Hours"
                    class="form-label">
