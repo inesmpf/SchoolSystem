@@ -3,6 +3,8 @@
 
 @{
     ViewData["Title"] = "My Grades";
+
+    var subjectIndex = 0;
 }
 
 
@@ -47,10 +49,30 @@
     }
     else
     {
+        <div class="student-grades-search">
+
+            <div class="student-grades-search-box">
+
+                <i class="bi bi-search"></i>
+
+                <input id="gradeSubjectSearch"
+                       type="search"
+                       placeholder="Search subjects..."
+                       autocomplete="off" />
+
+            </div>
+
+        </div>
+
+
         <div class="student-grades-list">
 
             @foreach (var subject in Model)
             {
+                var currentIndex = subjectIndex++;
+
+                var collapseId = $"subjectGrades{currentIndex}";
+
                 var firstTerm = subject.PeriodAverages
                     .FirstOrDefault(p => p.Term == SchoolTerm.FirstTerm);
 
@@ -61,9 +83,15 @@
                     .FirstOrDefault(p => p.Term == SchoolTerm.ThirdTerm);
 
 
-                <div class="student-grade-card">
+                <div class="student-grade-card"
+                     data-subject="@subject.SubjectName">
 
-                    <div class="student-grade-card-header">
+                    <button type="button"
+                            class="student-grade-card-header student-grade-toggle"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#@collapseId"
+                            aria-expanded="false"
+                            aria-controls="@collapseId">
 
                         <div class="student-grade-subject">
 
@@ -84,133 +112,164 @@
                         </div>
 
 
-                        <span class="grade-result-status @(subject.IsApproved ? "approved" : "failed")">
-                            @(subject.IsApproved ? "Approved" : "Failed")
-                        </span>
+                        <div class="student-grade-card-summary">
 
-                    </div>
+                            <div class="student-grade-final-summary">
 
+                                <span>
+                                    Final Average
+                                </span>
 
-                    <div class="student-grade-averages">
+                                <strong>
+                                    @subject.FinalAverage.ToString("0.00")
+                                </strong>
 
-                        <div class="student-grade-average">
-
-                            <span>First Term</span>
-
-                            <strong>
-                                @(firstTerm == null
-                                    ? "—"
-                                    : firstTerm.Average.ToString("0.00"))
-                            </strong>
-
-                        </div>
+                            </div>
 
 
-                        <div class="student-grade-average">
-
-                            <span>Second Term</span>
-
-                            <strong>
-                                @(secondTerm == null
-                                    ? "—"
-                                    : secondTerm.Average.ToString("0.00"))
-                            </strong>
-
-                        </div>
-
-
-                        <div class="student-grade-average">
-
-                            <span>Third Term</span>
-
-                            <strong>
-                                @(thirdTerm == null
-                                    ? "—"
-                                    : thirdTerm.Average.ToString("0.00"))
-                            </strong>
-
-                        </div>
-
-
-                        <div class="student-grade-average final">
-
-                            <span>Final Average</span>
-
-                            <strong>
-                                @subject.FinalAverage.ToString("0.00")
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="student-grade-assessments">
-
-                        <div class="student-grade-assessments-header">
-
-                            <h3>Assessments</h3>
-
-                            <span class="academic-count">
-                                @subject.Grades.Count()
-                                @(subject.Grades.Count() == 1 ? "assessment" : "assessments")
+                            <span class="grade-result-status @(subject.IsApproved ? "approved" : "failed")">
+                                @(subject.IsApproved ? "Approved" : "Failed")
                             </span>
 
+
+                            <i class="bi bi-chevron-down student-grade-chevron"></i>
+
                         </div>
 
-
-                        <div class="table-responsive">
-
-                            <table class="table academic-table">
-
-                                <thead>
-                                    <tr>
-                                        <th>School Period</th>
-                                        <th>Assessment Type</th>
-                                        <th class="text-center">Grade</th>
-                                        <th>Description</th>
-                                    </tr>
-                                </thead>
+                    </button>
 
 
-                                <tbody>
+                    <div id="@collapseId"
+                         class="collapse">
 
-                                    @foreach (var grade in subject.Grades)
-                                    {
-                                        <tr>
+                        <div class="student-grade-card-content">
 
-                                            <td>
-                                                @Html.DisplayFor(modelItem => grade.Term)
-                                            </td>
+                            <div class="student-grade-averages">
 
-                                            <td>
-                                                @Html.DisplayFor(modelItem => grade.Type)
-                                            </td>
+                                <div class="student-grade-average">
 
-                                            <td class="text-center">
+                                    <span>First Term</span>
 
-                                                <span class="grade-score">
-                                                    @grade.Value.ToString("0.##")
-                                                </span>
+                                    <strong>
+                                        @(firstTerm == null
+                                            ? "—"
+                                            : firstTerm.Average.ToString("0.00"))
+                                    </strong>
 
-                                                <span class="grade-score-total">
-                                                    / 20
-                                                </span>
+                                </div>
 
-                                            </td>
 
-                                            <td>
-                                                @(string.IsNullOrWhiteSpace(grade.Description)
-                                                    ? "—"
-                                                    : grade.Description)
-                                            </td>
+                                <div class="student-grade-average">
 
-                                        </tr>
-                                    }
+                                    <span>Second Term</span>
 
-                                </tbody>
+                                    <strong>
+                                        @(secondTerm == null
+                                            ? "—"
+                                            : secondTerm.Average.ToString("0.00"))
+                                    </strong>
 
-                            </table>
+                                </div>
+
+
+                                <div class="student-grade-average">
+
+                                    <span>Third Term</span>
+
+                                    <strong>
+                                        @(thirdTerm == null
+                                            ? "—"
+                                            : thirdTerm.Average.ToString("0.00"))
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="student-grade-average final">
+
+                                    <span>Final Average</span>
+
+                                    <strong>
+                                        @subject.FinalAverage.ToString("0.00")
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="student-grade-assessments">
+
+                                <div class="student-grade-assessments-header">
+
+                                    <h3>Assessments</h3>
+
+                                    <span class="academic-count">
+                                        @subject.Grades.Count()
+                                        @(subject.Grades.Count() == 1
+                                            ? "assessment"
+                                            : "assessments")
+                                    </span>
+
+                                </div>
+
+
+                                <div class="table-responsive">
+
+                                    <table class="table academic-table">
+
+                                        <thead>
+                                            <tr>
+                                                <th>School Period</th>
+                                                <th>Assessment Type</th>
+                                                <th class="text-center">Grade</th>
+                                                <th>Description</th>
+                                            </tr>
+                                        </thead>
+
+
+                                        <tbody>
+
+                                            @foreach (var grade in subject.Grades)
+                                            {
+                                                <tr>
+
+                                                    <td>
+                                                        @Html.DisplayFor(modelItem => grade.Term)
+                                                    </td>
+
+                                                    <td>
+                                                        @Html.DisplayFor(modelItem => grade.Type)
+                                                    </td>
+
+                                                    <td class="text-center">
+
+                                                        <span class="grade-score">
+                                                            @grade.Value.ToString("0.##")
+                                                        </span>
+
+                                                        <span class="grade-score-total">
+                                                            / 20
+                                                        </span>
+
+                                                    </td>
+
+                                                    <td>
+                                                        @(string.IsNullOrWhiteSpace(grade.Description)
+                                                            ? "—"
+                                                            : grade.Description)
+                                                    </td>
+
+                                                </tr>
+                                            }
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            </div>
 
                         </div>
 
@@ -220,6 +279,86 @@
             }
 
         </div>
+
+
+        <div id="studentGradeNoSearchResults"
+             class="academic-empty student-grades-no-results d-none">
+
+            <div class="academic-empty-icon">
+                <i class="bi bi-search"></i>
+            </div>
+
+            <h3>No subjects found</h3>
+
+            <p>
+                No subjects match your search.
+            </p>
+
+        </div>
     }
 
 </div>
+
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const searchInput =
+            document.getElementById("gradeSubjectSearch");
+
+        if (!searchInput) {
+            return;
+        }
+
+
+        const cards =
+            document.querySelectorAll(".student-grade-card");
+
+        const noResults =
+            document.getElementById("studentGradeNoSearchResults");
+
+
+        searchInput.addEventListener("input", function () {
+
+            const searchTerm =
+                this.value
+                    .trim()
+                    .toLowerCase();
+
+
+            let visibleCards = 0;
+
+
+            cards.forEach(function (card) {
+
+                const subjectName =
+                    (card.dataset.subject || "")
+                        .toLowerCase();
+
+
+                const isVisible =
+                    subjectName.includes(searchTerm);
+
+
+                card.classList.toggle(
+                    "d-none",
+                    !isVisible);
+
+
+                if (isVisible) {
+                    visibleCards++;
+                }
+
+            });
+
+
+            noResults.classList.toggle(
+                "d-none",
+                visibleCards !== 0);
+
+        });
+
+    });
+
+</script>

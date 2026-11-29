@@ -2,6 +2,8 @@
 
 @{
     ViewData["Title"] = "My Absences";
+
+    var subjectIndex = 0;
 }
 
 
@@ -48,10 +50,33 @@
     }
     else
     {
+        <div class="student-absence-search">
+
+            <div class="student-absence-search-box">
+
+                <i class="bi bi-search"></i>
+
+                <input id="absenceSubjectSearch"
+                       type="search"
+                       placeholder="Search subjects..."
+                       autocomplete="off" />
+
+            </div>
+
+        </div>
+
+
         <div class="student-absence-list">
 
             @foreach (var item in Model)
             {
+                var currentIndex = subjectIndex++;
+
+                var collapseId = $"subjectAbsences{currentIndex}";
+
+                var absenceCount = item.Absences.Count();
+
+
                 var progressPercentage =
                     item.MaximumAbsencePercentage.HasValue
                     && item.MaximumAbsencePercentage.Value > 0
@@ -66,9 +91,15 @@
                             100);
 
 
-                <div class="student-absence-card">
+                <div class="student-absence-card"
+                     data-search="@($"{item.SubjectName} {item.ClassName} {item.AcademicYear}")">
 
-                    <div class="student-absence-header">
+                    <button type="button"
+                            class="student-absence-header student-absence-toggle"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#@collapseId"
+                            aria-expanded="false"
+                            aria-controls="@collapseId">
 
                         <div class="student-absence-subject">
 
@@ -94,171 +125,213 @@
                         </div>
 
 
-                        @if (!item.IsExcluded.HasValue)
-                        {
-                            <span class="absence-status not-configured">
-                                Not Configured
-                            </span>
-                        }
-                        else if (item.IsExcluded.Value)
-                        {
-                            <span class="absence-status excluded">
-                                Excluded
-                            </span>
-                        }
-                        else
-                        {
-                            <span class="absence-status within-limit">
-                                Within Limit
-                            </span>
-                        }
+                        <div class="student-absence-card-summary">
 
-                    </div>
+                            <div class="student-absence-quick-stat">
 
-
-                    <div class="student-absence-summary">
-
-                        <div class="student-absence-stat">
-
-                            <span>
-                                Absence Hours
-                            </span>
-
-                            <strong>
-                                @item.AbsenceHours h
-                            </strong>
-
-                        </div>
-
-
-                        <div class="student-absence-stat">
-
-                            <span>
-                                Subject Hours
-                            </span>
-
-                            <strong>
-                                @item.TotalHours h
-                            </strong>
-
-                        </div>
-
-
-                        <div class="student-absence-stat">
-
-                            <span>
-                                Absence Rate
-                            </span>
-
-                            <strong>
-                                @item.AbsencePercentage.ToString("0.##")%
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="absence-limit-section">
-
-                        <div class="absence-limit-header">
-
-                            <span>
-                                Absence limit usage
-                            </span>
-
-
-                            @if (item.MaximumAbsencePercentage.HasValue)
-                            {
                                 <span>
-                                    Limit:
-                                    <strong>
-                                        @item.MaximumAbsencePercentage.Value.ToString("0.##")%
-                                    </strong>
+                                    Absence Hours
+                                </span>
+
+                                <strong>
+                                    @item.AbsenceHours h
+                                </strong>
+
+                            </div>
+
+
+                            <div class="student-absence-quick-stat">
+
+                                <span>
+                                    Absence Rate
+                                </span>
+
+                                <strong>
+                                    @item.AbsencePercentage.ToString("0.##")%
+                                </strong>
+
+                            </div>
+
+
+                            @if (!item.IsExcluded.HasValue)
+                            {
+                                <span class="absence-status not-configured">
+                                    Not Configured
+                                </span>
+                            }
+                            else if (item.IsExcluded.Value)
+                            {
+                                <span class="absence-status excluded">
+                                    Excluded
                                 </span>
                             }
                             else
                             {
-                                <span>
-                                    Limit not configured
+                                <span class="absence-status within-limit">
+                                    Within Limit
                                 </span>
                             }
 
+
+                            <i class="bi bi-chevron-down student-absence-chevron"></i>
+
                         </div>
 
+                    </button>
 
-                        <div class="absence-progress">
 
-                            <div class="absence-progress-bar @(item.IsExcluded == true ? "danger" : "safe")"
-                                 style="width: @(progressPercentage)%">
+                    <div id="@collapseId"
+                         class="collapse">
+
+                        <div class="student-absence-card-content">
+
+                            <div class="student-absence-summary">
+
+                                <div class="student-absence-stat">
+
+                                    <span>
+                                        Absence Hours
+                                    </span>
+
+                                    <strong>
+                                        @item.AbsenceHours h
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="student-absence-stat">
+
+                                    <span>
+                                        Subject Hours
+                                    </span>
+
+                                    <strong>
+                                        @item.TotalHours h
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="student-absence-stat">
+
+                                    <span>
+                                        Absence Rate
+                                    </span>
+
+                                    <strong>
+                                        @item.AbsencePercentage.ToString("0.##")%
+                                    </strong>
+
+                                </div>
+
                             </div>
 
-                        </div>
 
-                    </div>
+                            <div class="absence-limit-section">
 
+                                <div class="absence-limit-header">
 
-                    <div class="student-absence-records">
-
-                        <div class="student-absence-records-header">
-
-                            <h3>
-                                Absence Records
-                            </h3>
-
-                            <span class="academic-count">
-
-                                @item.Absences.Count()
-                                @(item.Absences.Count() == 1 ? "record" : "records")
-
-                            </span>
-
-                        </div>
+                                    <span>
+                                        Absence limit usage
+                                    </span>
 
 
-                        <div class="table-responsive">
-
-                            <table class="table academic-table">
-
-                                <thead>
-
-                                    <tr>
-
-                                        <th>Date</th>
-
-                                        <th class="text-center">
-                                            Hours
-                                        </th>
-
-                                    </tr>
-
-                                </thead>
-
-
-                                <tbody>
-
-                                    @foreach (var absence in item.Absences)
+                                    @if (item.MaximumAbsencePercentage.HasValue)
                                     {
-                                        <tr>
-
-                                            <td>
-                                                @absence.Date.ToString("dd/MM/yyyy")
-                                            </td>
-
-                                            <td class="text-center">
-
-                                                <strong>
-                                                    @absence.Hours h
-                                                </strong>
-
-                                            </td>
-
-                                        </tr>
+                                        <span>
+                                            Limit:
+                                            <strong>
+                                                @item.MaximumAbsencePercentage.Value.ToString("0.##")%
+                                            </strong>
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>
+                                            Limit not configured
+                                        </span>
                                     }
 
-                                </tbody>
+                                </div>
 
-                            </table>
+
+                                <div class="absence-progress">
+
+                                    <div class="absence-progress-bar @(item.IsExcluded == true ? "danger" : "safe")"
+                                         style="width: @(progressPercentage)%">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="student-absence-records">
+
+                                <div class="student-absence-records-header">
+
+                                    <h3>
+                                        Absence Records
+                                    </h3>
+
+                                    <span class="academic-count">
+
+                                        @absenceCount
+                                        @(absenceCount == 1 ? "record" : "records")
+
+                                    </span>
+
+                                </div>
+
+
+                                <div class="table-responsive">
+
+                                    <table class="table academic-table">
+
+                                        <thead>
+
+                                            <tr>
+
+                                                <th>Date</th>
+
+                                                <th class="text-center">
+                                                    Hours
+                                                </th>
+
+                                            </tr>
+
+                                        </thead>
+
+
+                                        <tbody>
+
+                                            @foreach (var absence in item.Absences)
+                                            {
+                                                <tr>
+
+                                                    <td>
+                                                        @absence.Date.ToString("dd/MM/yyyy")
+                                                    </td>
+
+                                                    <td class="text-center">
+
+                                                        <strong>
+                                                            @absence.Hours h
+                                                        </strong>
+
+                                                    </td>
+
+                                                </tr>
+                                            }
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            </div>
 
                         </div>
 
@@ -268,6 +341,86 @@
             }
 
         </div>
+
+
+        <div id="studentAbsenceNoSearchResults"
+             class="academic-empty student-absence-no-results d-none">
+
+            <div class="academic-empty-icon">
+                <i class="bi bi-search"></i>
+            </div>
+
+            <h3>No subjects found</h3>
+
+            <p>
+                No subjects match your search.
+            </p>
+
+        </div>
     }
 
 </div>
+
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const searchInput =
+            document.getElementById("absenceSubjectSearch");
+
+        if (!searchInput) {
+            return;
+        }
+
+
+        const cards =
+            document.querySelectorAll(".student-absence-card");
+
+        const noResults =
+            document.getElementById("studentAbsenceNoSearchResults");
+
+
+        searchInput.addEventListener("input", function () {
+
+            const searchTerm =
+                this.value
+                    .trim()
+                    .toLowerCase();
+
+
+            let visibleCards = 0;
+
+
+            cards.forEach(function (card) {
+
+                const searchableText =
+                    (card.dataset.search || "")
+                        .toLowerCase();
+
+
+                const isVisible =
+                    searchableText.includes(searchTerm);
+
+
+                card.classList.toggle(
+                    "d-none",
+                    !isVisible);
+
+
+                if (isVisible) {
+                    visibleCards++;
+                }
+
+            });
+
+
+            noResults.classList.toggle(
+                "d-none",
+                visibleCards !== 0);
+
+        });
+
+    });
+
+</script>
