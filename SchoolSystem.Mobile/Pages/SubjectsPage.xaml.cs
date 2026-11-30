@@ -7,6 +7,8 @@ public partial class SubjectsPage : ContentPage
 {
     private readonly ApiService _apiService;
 
+    private List<Subject> _subjects = new();
+
 
     public SubjectsPage()
     {
@@ -28,11 +30,17 @@ public partial class SubjectsPage : ContentPage
     {
         try
         {
-            SubjectsCollectionView.ItemsSource = await _apiService.GetSubjectsAsync();
+            _subjects =
+                await _apiService.GetSubjectsAsync();
+
+            ApplyFilter();
         }
         catch (Exception)
         {
-            await DisplayAlert("Error", "Unable to load subjects.", "OK");
+            await DisplayAlert(
+                "Error",
+                "Unable to load subjects.",
+                "OK");
         }
         finally
         {
@@ -41,13 +49,54 @@ public partial class SubjectsPage : ContentPage
     }
 
 
-    private async void OnRefreshing(object sender, EventArgs e)
+    private void OnSearchTextChanged(
+        object sender,
+        TextChangedEventArgs e)
+    {
+        ApplyFilter();
+    }
+
+
+    private void ApplyFilter()
+    {
+        var searchText =
+            SubjectSearchEntry.Text?
+                .Trim()
+                .ToLowerInvariant()
+            ?? string.Empty;
+
+
+        var filteredSubjects =
+            string.IsNullOrWhiteSpace(searchText)
+
+                ? _subjects
+
+                : _subjects
+                    .Where(subject =>
+                        subject.Name
+                            .ToLowerInvariant()
+                            .Contains(searchText))
+                    .ToList();
+
+
+        SubjectsCollectionView.ItemsSource =
+            filteredSubjects;
+
+
+        SubjectCountLabel.Text =
+            filteredSubjects.Count == 1
+                ? "1 subject"
+                : $"{filteredSubjects.Count} subjects";
+    }
+
+
+    private async void OnRefreshing( object sender, EventArgs e)
     {
         await LoadSubjectsAsync();
     }
 
 
-    private async void OnAddClicked(object sender, EventArgs e)
+    private async void OnAddClicked( object sender, EventArgs e)
     {
         await Shell.Current.GoToAsync(nameof(CreateSubjectPage));
     }
@@ -55,13 +104,17 @@ public partial class SubjectsPage : ContentPage
 
     private async void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (e.CurrentSelection.FirstOrDefault() is not Subject subject)
+        if (e.CurrentSelection.FirstOrDefault()
+            is not Subject subject)
         {
             return;
         }
 
+
         SubjectsCollectionView.SelectedItem = null;
 
-        await Shell.Current.GoToAsync($"{nameof(SubjectDetailsPage)}?id={subject.Id}");
+
+        await Shell.Current.GoToAsync(
+            $"{nameof(SubjectDetailsPage)}?id={subject.Id}");
     }
 }

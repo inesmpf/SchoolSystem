@@ -5,10 +5,13 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:models="clr-namespace:SchoolSystem.Mobile.Models"
-    Title="Subjects">
+    Title="Subjects"
+    BackgroundColor="{StaticResource LightBackground}">
 
 
-    <!-- LOCAL STYLE -->
+    <!-- =========================
+         LOCAL STYLE
+         ========================= -->
 
     <ContentPage.Resources>
 
@@ -17,49 +20,127 @@
             TargetType="Label"
             BasedOn="{StaticResource BodyLabelStyle}">
 
-            <Setter
-                Property="FontSize"
-                Value="12" />
+            <Setter Property="FontSize" Value="12" />
 
         </Style>
 
     </ContentPage.Resources>
 
 
-    <ContentPage.ToolbarItems>
-
-        <ToolbarItem
-            Text="Add"
-            Clicked="OnAddClicked" />
-
-    </ContentPage.ToolbarItems>
-
-
     <Grid
-        Padding="20"
-        RowDefinitions="Auto,Auto,*"
-        RowSpacing="15">
+        Padding="20,20,20,0"
+        RowDefinitions="Auto,Auto,Auto,*"
+        RowSpacing="14">
 
 
-        <!-- Header -->
+        <!-- =========================
+             HEADER
+             ========================= -->
 
-        <Label
+        <Grid
             Grid.Row="0"
-            Text="Subjects"
-            Style="{StaticResource PageTitleStyle}" />
+            ColumnDefinitions="*,Auto"
+            ColumnSpacing="12">
+
+            <VerticalStackLayout
+                Grid.Column="0"
+                Spacing="3">
+
+                <Label
+                    Text="Subjects"
+                    Style="{StaticResource PageTitleStyle}" />
+
+                <Label
+                    Text="Browse and manage the academic catalogue."
+                    Style="{StaticResource BodyLabelStyle}" />
+
+            </VerticalStackLayout>
 
 
-        <Label
+            <Button
+                Grid.Column="1"
+                Text="+ Add"
+                HeightRequest="42"
+                Padding="16,8"
+                FontSize="13"
+                VerticalOptions="Center"
+                Clicked="OnAddClicked" />
+
+        </Grid>
+
+
+        <!-- =========================
+             SEARCH
+             ========================= -->
+
+        <Border
             Grid.Row="1"
-            Text="Select a subject to view its details."
-            Style="{StaticResource BodyLabelStyle}" />
+            BackgroundColor="{StaticResource LightSurface}"
+            Stroke="{StaticResource LightBorder}"
+            StrokeThickness="1"
+            Padding="14,0">
+
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="10" />
+            </Border.StrokeShape>
 
 
-        <!-- Subjects list -->
+            <Grid
+                ColumnDefinitions="Auto,*"
+                ColumnSpacing="10">
+
+                <Label
+                    Grid.Column="0"
+                    Text="⌕"
+                    FontSize="22"
+                    TextColor="{StaticResource LightSecondaryText}"
+                    VerticalOptions="Center" />
+
+
+                <Entry
+                    x:Name="SubjectSearchEntry"
+                    Grid.Column="1"
+                    Placeholder="Search subjects..."
+                    BackgroundColor="Transparent"
+                    Margin="0"
+                    TextChanged="OnSearchTextChanged" />
+
+            </Grid>
+
+        </Border>
+
+
+        <!-- =========================
+             COUNT
+             ========================= -->
+
+        <Grid
+            Grid.Row="2"
+            ColumnDefinitions="*,Auto">
+
+            <Label
+                Text="Academic catalogue"
+                FontSize="13"
+                FontAttributes="Bold"
+                TextColor="{StaticResource Navy}" />
+
+            <Label
+                x:Name="SubjectCountLabel"
+                Grid.Column="1"
+                Text="0 subjects"
+                FontSize="12"
+                TextColor="{StaticResource LightSecondaryText}" />
+
+        </Grid>
+
+
+        <!-- =========================
+             SUBJECT LIST
+             ========================= -->
 
         <RefreshView
             x:Name="SubjectsRefreshView"
-            Grid.Row="2"
+            Grid.Row="3"
             Refreshing="OnRefreshing">
 
             <CollectionView
@@ -72,15 +153,16 @@
 
                     <VerticalStackLayout
                         Spacing="8"
-                        VerticalOptions="Center">
+                        VerticalOptions="Center"
+                        Padding="0,40">
 
                         <Label
-                            Text="No subjects found."
+                            Text="No subjects found"
                             Style="{StaticResource SectionTitleStyle}"
                             HorizontalOptions="Center" />
 
                         <Label
-                            Text="Add a subject to get started."
+                            Text="Try another search or add a new subject."
                             Style="{StaticResource BodyLabelStyle}"
                             HorizontalOptions="Center" />
 
@@ -91,39 +173,58 @@
 
                 <CollectionView.ItemTemplate>
 
-                    <DataTemplate
-                        x:DataType="models:Subject">
+                    <DataTemplate x:DataType="models:Subject">
 
                         <Border
                             Style="{StaticResource CardStyle}"
                             Margin="0,0,0,10">
 
                             <Grid
+                                ColumnDefinitions="5,*,Auto"
                                 RowDefinitions="Auto,Auto"
-                                ColumnDefinitions="*,Auto"
-                                RowSpacing="8">
+                                ColumnSpacing="14"
+                                RowSpacing="7">
+
+
+                                <!-- Brand accent -->
+
+                                <BoxView
+                                    Grid.RowSpan="2"
+                                    Grid.Column="0"
+                                    Color="{StaticResource Primary}"
+                                    WidthRequest="4"
+                                    CornerRadius="2" />
+
+
+                                <!-- Subject -->
 
                                 <Label
                                     Grid.Row="0"
+                                    Grid.Column="1"
                                     Grid.ColumnSpan="2"
                                     Text="{Binding Name}"
                                     Style="{StaticResource SectionTitleStyle}" />
 
 
-                                <Label
-                                    Grid.Row="1"
-                                    Grid.Column="0"
-                                    Text="{Binding WeeklyHours,
-                                        StringFormat='Weekly: {0}h'}"
-                                    Style="{StaticResource SubjectHoursStyle}" />
-
+                                <!-- Weekly -->
 
                                 <Label
                                     Grid.Row="1"
                                     Grid.Column="1"
-                                    Text="{Binding TotalHours,
-                                        StringFormat='Total: {0}h'}"
+                                    Text="{Binding WeeklyHours,
+                                        StringFormat='Weekly · {0}h'}"
                                     Style="{StaticResource SubjectHoursStyle}" />
+
+
+                                <!-- Total -->
+
+                                <Label
+                                    Grid.Row="1"
+                                    Grid.Column="2"
+                                    Text="{Binding TotalHours,
+                                        StringFormat='Total · {0}h'}"
+                                    Style="{StaticResource SubjectHoursStyle}"
+                                    HorizontalTextAlignment="End" />
 
                             </Grid>
 

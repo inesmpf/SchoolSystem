@@ -3628,15 +3628,59 @@ body {
         border-top-color: #C95E67;
     }
 
-.dashboard-section-student-enrollment {
-    border-top: 3px solid var(--accent);
-}
-
-
+/* STUDENT DASHBOARD - ENROLLMENT */
 
 .dashboard-section-student-enrollment {
     border-top: 3px solid var(--accent);
 }
+
+    .dashboard-section-student-enrollment .dashboard-section-body {
+        padding: 26px 22px 24px;
+    }
+
+    .dashboard-section-student-enrollment .dashboard-info-grid {
+        gap: 18px;
+    }
+
+    .dashboard-section-student-enrollment .dashboard-info-item {
+        min-height: 105px;
+        padding: 22px;
+    }
+
+    .dashboard-section-student-enrollment .dashboard-info-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+    }
+
+    .dashboard-section-student-enrollment .dashboard-info-item span {
+        font-size: 12px;
+    }
+
+    .dashboard-section-student-enrollment .dashboard-info-item strong {
+        margin-top: 2px;
+        font-size: 14px;
+    }
+
+.dashboard-enrollment-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 13px 15px;
+    border-radius: 9px;
+    background-color: #F8FAFC;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+    .dashboard-enrollment-note i {
+        flex-shrink: 0;
+        color: var(--primary);
+        font-size: 15px;
+    }
+
 
 
 /* STUDENTS INDEX */
@@ -5678,25 +5722,30 @@ body {
 .account-flow-message {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: flex-start;
+    gap: 9px;
     margin-top: 22px;
     padding: 12px 14px;
     border-radius: 9px;
     font-size: 12px;
+    line-height: 1.4;
+    text-align: left;
 }
+
+    .account-flow-message i {
+        flex-shrink: 0;
+        font-size: 14px;
+    }
+
+    .account-flow-message span {
+        flex: 1;
+    }
 
     .account-flow-message.success {
         background: #EEF8F1;
         border: 1px solid #D7EBDD;
         color: #267142;
     }
-
-        .account-flow-message.success > div {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-        }
 
 
 /* =========================================================
@@ -6038,4 +6087,37 @@ body {
     .student-absence-quick-stat {
         display: none;
     }
+}
+
+/* EMPLOYEE DASHBOARD */
+
+.dashboard-section-employee-actions .dashboard-action-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.dashboard-section-employee-actions .dashboard-section-body {
+    padding: 22px;
+}
+
+.dashboard-section-employee-actions .dashboard-action-card {
+    min-height: 120px;
+    padding: 22px;
+    gap: 18px;
+}
+
+.dashboard-section-employee-actions .dashboard-action-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+}
+
+.dashboard-section-employee-actions .dashboard-action-card strong {
+    font-size: 14px;
+}
+
+.dashboard-section-employee-actions .dashboard-action-card span {
+    max-width: 320px;
+    font-size: 12px;
+    line-height: 1.5;
 }

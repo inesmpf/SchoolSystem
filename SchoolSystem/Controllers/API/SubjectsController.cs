@@ -141,7 +141,7 @@ namespace SchoolSystem.Controllers.API
         /// <returns>Status</returns>
         // DELETE: api/Subjects/5
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> DeleteSubject(int id)
         {
             var subject = await _subjectRepository.GetByIdAsync(id);
 
